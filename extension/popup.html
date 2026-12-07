@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="utf-8" />
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      width: 280px;
+      margin: 0;
+      padding: 16px;
+    }
+
+    h1 {
+      font-size: 15px;
+      margin: 0 0 12px;
+    }
+
+    button {
+      width: 100%;
+      padding: 10px;
+      border: 0;
+      border-radius: 8px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    #toggle.start {
+      background: #1a73e8;
+      color: #fff;
+    }
+
+    #toggle.stop {
+      background: #d93025;
+      color: #fff;
+    }
+
+    #mic {
+      background: #f1f3f4;
+      margin-top: 8px;
+      font-size: 12px;
+    }
+
+    #signin {
+      background: #fff;
+      color: #3c4043;
+      border: 1px solid #dadce0;
+    }
+
+    #signin:hover {
+      background: #f8f9fa;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      color: #5f6368;
+      margin: 0 0 4px;
+    }
+
+    input[type=text],
+    textarea,
+    select {
+      width: 100%;
+      box-sizing: border-box;
+      font: inherit;
+      font-size: 13px;
+      padding: 6px;
+      border: 1px solid #dadce0;
+      border-radius: 6px;
+      margin-bottom: 10px;
+    }
+
+    textarea {
+      height: 70px;
+      resize: vertical;
+    }
+
+    #status {
+      font-size: 12px;
+      color: #5f6368;
+      margin-top: 10px;
+      min-height: 16px;
+    }
+
+    #account {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: -4px 0 12px;
+      font-size: 12px;
+      color: #5f6368;
+    }
+
+    #account img {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+    }
+
+    #account .who {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    #signout {
+      width: auto;
+      padding: 2px 6px;
+      background: none;
+      color: #1a73e8;
+      font-size: 12px;
+    }
+
+    #history h2 {
+      font-size: 12px;
+      color: #5f6368;
+      margin: 14px 0 6px;
+      font-weight: 600;
+    }
+
+    #history a {
+      display: block;
+      font-size: 12px;
+      color: #1a73e8;
+      text-decoration: none;
+      padding: 4px 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    #history a small {
+      color: #80868b;
+    }
+  </style>
+</head>
+
+<body>
+  <h1>Meet Minutes</h1>
+
+  <div id="loggedout" hidden>
+    <p style="font-size:13px;color:#3c4043;margin:0 0 12px">Sign in to record meetings and get your minutes PDF.</p>
+    <button id="signin">Sign in with Google</button>
+  </div>
+
+  <div id="loggedin" hidden>
+    <div id="account"><img id="avatar" alt="" /><span class="who" id="who"></span><button id="signout">Sign out</button>
+    </div>
+    <div id="setup">
+      <label for="myname">Your name (shown in the minutes)</label>
+      <input id="myname" type="text" placeholder="e.g. Aarush" />
+      <label for="agenda">Agenda (optional, one point per line)</label>
+      <textarea id="agenda" placeholder="Budget review&#10;Launch date"></textarea>
+      <label for="spoken">Language spoken in the meeting</label>
+      <select id="spoken">
+        <option value="auto">English / Hindi / Hinglish</option>
+        <optgroup label="Other Indian languages (Sarvam AI)">
+          <option value="unknown">Not sure / mixed (auto-detect)</option>
+          <option value="ta-IN">Tamil</option>
+          <option value="te-IN">Telugu</option>
+          <option value="kn-IN">Kannada</option>
+          <option value="ml-IN">Malayalam</option>
+          <option value="bn-IN">Bengali</option>
+          <option value="mr-IN">Marathi</option>
+          <option value="gu-IN">Gujarati</option>
+          <option value="pa-IN">Punjabi</option>
+          <option value="od-IN">Odia</option>
+          <option value="as-IN">Assamese</option>
+          <option value="ur-IN">Urdu</option>
+          <option value="ne-IN">Nepali</option>
+          <option value="kok-IN">Konkani</option>
+          <option value="ks-IN">Kashmiri</option>
+          <option value="sd-IN">Sindhi</option>
+          <option value="sa-IN">Sanskrit</option>
+          <option value="sat-IN">Santali</option>
+          <option value="mni-IN">Manipuri</option>
+          <option value="brx-IN">Bodo</option>
+          <option value="mai-IN">Maithili</option>
+          <option value="doi-IN">Dogri</option>
+        </optgroup>
+      </select>
+      <label for="lang">Minutes language</label>
+      <select id="lang">
+        <option value="en">English</option>
+        <option value="hi">हिन्दी (Hindi)</option>
+      </select>
+    </div>
+    <button id="toggle" class="start">Start recording</button>
+    <button id="mic">Allow microphone (one time)</button>
+    <div id="hint" style="font-size:11px;color:#5f6368;margin-top:8px">For real speaker names, turn on captions (CC) in
+      Meet.</div>
+    <div id="history" hidden>
+      <h2>Recent recordings</h2>
+      <div id="historyList"></div>
+    </div>
+  </div>
+
+  <div id="status"></div>
+  <script type="module" src="popup.js"></script>
+</body>
+
+</html>
