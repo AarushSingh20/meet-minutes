@@ -308,7 +308,42 @@
                 : "Some voices could not be matched to a name.";
             return el("div", { className: "card", style: "background:#fff8e1;border-color:#f0d27a" },
                 el("b", {}, "Some people appear as " + [...unnamed].sort().join(", ")),
-                el("div", { style: "font-size:13px;margin-top:4px" }, why + " Next time, click the CC (captions) button in Meet before you start recording. For this meeting you can edit the names in the text below."));
+                el("div", { style: "font-size:13px;margin-top:4px" }, why + " Next time, click the CC (captions) button in Meet before you start recording.For this meeting, type the real names in the Speakers box below."));
+        }
+
+        // "Speakers" box: type real names; they are changed in the transcript and in the minutes.
+        function speakersCard() {
+            const names = [...new Set((T.lines || []).map(l => l.speaker))];
+            if (!names.length) return "";
+            const inputs = {};
+            const status = el("span", { style: "font-size:13px;color:var(--muted);margin-left:10px" });
+            const rows = names.map(n => {
+                const sample = (T.lines.find(l => l.speaker === n) || {}).text || "";
+                inputs[n] = el("input", { type: "text", value: n });
+                return el("div", { style: "margin-bottom:10px" },
+                    el("div", { style: "display:flex;gap:10px;align-items:center" },
+                        el("span", { style: "min-width:84px;font-size:13px;color:var(--muted)" }, n), inputs[n]),
+                    el("div", { className: "sub", style: "margin:3px 0 0 94px" }, "\u201C" + sample.slice(0, 90) + (sample.length > 90 ? "\u2026" : "") + "\u201D"));
+            });
+            const apply = el("button", {
+                className: "primary", onclick: async () => {
+                    const renames = {};
+                    for (const n of names) { const v = inputs[n].value.trim(); if (v && v !== n) renames[n] = v; }
+                    if (!Object.keys(renames).length) { status.textContent = "Nothing to change"; return; }
+                    status.textContent = "Saving\u2026";
+                    const H = { "Content-Type": "application/json" };
+                    const put = await api("/minutes", { method: "PUT", headers: H, body: JSON.stringify(M) }); // keep your edits
+                    if (!put.ok) { status.textContent = "Could not save your edits"; return; }
+                    const res = await api("/rename-speakers", { method: "POST", headers: H, body: JSON.stringify({ renames }) });
+                    if (!res.ok) { status.textContent = "Could not rename"; return; }
+                    const out = await res.json();
+                    T = out.transcript; if (out.minutes) M = out.minutes;
+                    render();
+                }
+            }, "Apply names");
+            return el("div", { className: "card" }, el("h2", {}, "Speakers"),
+                el("div", { className: "sub", style: "margin-bottom:10px" }, "Type a real name to replace it everywhere (summary, action items, transcript). Giving two speakers the same name merges them."),
+                ...rows, el("div", {}, apply, status));
         }
 
         function render() {
@@ -319,6 +354,7 @@
                 el("h1", {}, "Review your minutes"),
                 el("div", { className: "sub" }, "Check and edit before downloading. Nothing is final until you approve."),
                 namesNotice(),
+                speakersCard(),
                 card("Title", el("input", { type: "text", value: d.title || "", oninput: e => (d.title = e.target.value) })),
                 card("Summary", area(d, "summary")),
                 card("Key takeaways", citedList((d.key_takeaways = d.key_takeaways || []), "None")),

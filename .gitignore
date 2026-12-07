@@ -3,3 +3,7 @@ node_modules/
 __pycache__/
 data/
 .env
+*.m4a
+*.mp3
+*.wav
+*.webm

@@ -17,7 +17,7 @@ load_dotenv(Path(__file__).resolve().parent.parent / ".env")
 
 from . import auth, storage  # noqa: E402
 from .minutes import generate_minutes  # noqa: E402
-from .names import apply_names, apply_user_name  # noqa: E402
+from .names import apply_names, apply_user_name, clean_renames, rename_speakers  # noqa: E402
 from .pdf import make_pdf  # noqa: E402
 from .transcribe import transcribe_session  # noqa: E402
 from .transcribe_sarvam import SARVAM_LANGUAGES, is_sarvam_language  # noqa: E402
@@ -117,6 +117,9 @@ class SpeakerEvent(BaseModel):
 class SpeakerEvents(BaseModel):
     events: list[SpeakerEvent]
 
+class RenameSpeakers(BaseModel):
+    renames: dict[str, str]  # {"Speaker 1": "......"}
+
 
 class MinutesOptions(BaseModel):
     agenda: list[str] | None = None
@@ -172,7 +175,7 @@ def languages():
     """Spoken-language choices for the popup (the extension also has this list built in)."""
     return {"default": "auto", "sarvam": SARVAM_LANGUAGES}
 
-    
+
 @app.get("/me")
 def me(user: dict = Depends(auth.current_user)):
     return {"user": auth.public_user(user), "usage": usage_for(user)}
@@ -344,6 +347,21 @@ def save_minutes(session_id: str, minutes: dict, user: dict = Depends(auth.curre
     write_json(d / "minutes.json", minutes)
     return {"ok": True}
 
+@app.post("/sessions/{session_id}/rename-speakers")
+def rename_speakers_endpoint(session_id: str, body: RenameSpeakers, user: dict = Depends(auth.current_user)):
+    """Gives people their real names in the transcript AND in the minutes (summary, actions...)."""
+    d = require(session_id, user)
+    transcript = read_json(d / "transcript.json")
+    if transcript is None:
+        raise HTTPException(400, "no transcript yet")
+    minutes = read_json(d / "minutes.json")
+    renames = clean_renames(body.renames)
+    if renames:
+        transcript, minutes = rename_speakers(transcript, minutes, renames)
+        write_json(d / "transcript.json", transcript)
+        if minutes is not None:
+            write_json(d / "minutes.json", minutes)
+    return {"transcript": transcript, "minutes": minutes}
 
 @app.get("/sessions/{session_id}/pdf")
 def get_pdf(session_id: str, user: dict = Depends(auth.current_user)):

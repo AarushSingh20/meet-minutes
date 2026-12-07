@@ -13,6 +13,7 @@ Matching rules:
   wrong name is never forced.
 """
 import json
+import re
 from pathlib import Path
 
 CAP = 3.0  # a caption name counts for at most 3 s after it was last seen
@@ -102,3 +103,49 @@ def apply_user_name(directory: Path, name: str | None) -> None:
             line["speaker"] = name
     transcript["userName"] = name
     tpath.write_text(json.dumps(transcript, indent=2, ensure_ascii=False), encoding="utf-8")
+
+
+
+# ---------- manual rename from the review page ----------
+
+# "You" / "आप" are ordinary words in prose, so they are only renamed in the transcript lines.
+_PROSE_SKIP = {"you", "आप"}
+
+
+def clean_renames(renames: dict[str, str]) -> dict[str, str]:
+    out = {}
+    for old, new in (renames or {}).items():
+        new = " ".join(str(new).split())[:60]
+        if old and new and new != old:
+            out[old] = new
+    return out
+
+
+def rename_in_text(obj, renames: dict[str, str]):
+    """Replaces whole-word speaker names inside every string of a JSON-like object, in one pass
+    (so swapping Speaker 1 and Speaker 2 works, and "Speaker 1" never touches "Speaker 10")."""
+    names = [n for n in renames if n.strip().lower() not in _PROSE_SKIP]
+    if not names:
+        return obj
+    pattern = re.compile(r"(?<!\w)(?:" + "|".join(re.escape(n) for n in sorted(names, key=len, reverse=True)) + r")(?!\w)")
+
+    def walk(x):
+        if isinstance(x, str):
+            return pattern.sub(lambda m: renames[m.group(0)], x)
+        if isinstance(x, list):
+            return [walk(i) for i in x]
+        if isinstance(x, dict):
+            return {k: walk(v) for k, v in x.items()}
+        return x
+
+    return walk(obj)
+
+
+def rename_speakers(transcript: dict, minutes: dict | None, renames: dict[str, str]):
+    """Returns (transcript, minutes) with the speakers renamed. Does not touch the disk."""
+    for line in transcript.get("lines", []):
+        if line.get("speaker") in renames:
+            line["speaker"] = renames[line["speaker"]]
+    if minutes is not None:
+        minutes = rename_in_text(minutes, renames)
+    return transcript, minutes
