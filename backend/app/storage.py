@@ -1,10 +1,11 @@
 """File-based session storage. Swap for PostgreSQL + S3/R2 later."""
 import json
+import os
 import re
 from pathlib import Path
 
-DATA_DIR = Path("data").resolve()
-DATA_DIR.mkdir(exist_ok=True)
+DATA_DIR = Path(os.getenv("DATA_DIR", "data")).resolve()
+DATA_DIR.mkdir(parents=True, exist_ok=True)
 
 # New sessions are "recording-1", "recording-2", ...; old UUID folders still work.
 _ID_RE = re.compile(r"^(recording-\d+|[0-9a-f-]{36})$")
