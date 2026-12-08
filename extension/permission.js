@@ -9,3 +9,5 @@ navigator.mediaDevices
   .catch(() => {
     msg.textContent = "Permission was denied. Recording will use tab audio only.";
   });
+
+document.getElementById("close").onclick = () => window.close();

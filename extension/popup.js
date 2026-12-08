@@ -1,118 +1,311 @@
+import { BACKEND_HTTP } from "./config.js";
+
 const $ = (id) => document.getElementById(id);
-const toggle = $("toggle");
-const micBtn = $("mic");
-const statusEl = $("status");
-const agendaEl = $("agenda");
-const langEl = $("lang");
-const setupEl = $("setup");
-const nameEl = $("myname");
+const local = chrome.storage.local;
+const send = (message) => chrome.runtime.sendMessage({ target: "background", ...message });
+let recording = null,
+  user = null,
+  timer,
+  animation,
+  busy = false;
 
-const send = (msg) => chrome.runtime.sendMessage({ target: "background", ...msg });
-
-// ---------- sign-in ----------
-
-function showAuth(auth) {
-  $("loggedout").hidden = !!auth;
-  $("loggedin").hidden = !auth;
-  if (auth) {
-    $("who").textContent = auth.user.name ? `${auth.user.name} · ${auth.user.email}` : auth.user.email;
-    $("avatar").src = auth.user.picture || "";
-    $("avatar").style.display = auth.user.picture ? "" : "none";
-    loadHistory();
+document.querySelectorAll(".privacy").forEach((link) => (link.href = BACKEND_HTTP + "/assets/privacy.html"));
+function status(message = "", error = false) {
+  $("status").textContent = message;
+  $("status").classList.toggle("error", error);
+}
+async function run(task) {
+  if (busy) return;
+  busy = true;
+  status();
+  const controls = ["start", "stop", "signin", "signout"].map($);
+  controls.forEach((button) => (button.disabled = true));
+  try {
+    await task();
+  } catch (error) {
+    status(error.message || "Could not connect. Check your backend and try again.", true);
+    window.scrollTo(0, 0);
+  } finally {
+    busy = false;
+    $("start").querySelector("span").textContent = "Start recording";
+    $("stop").querySelector("span").textContent = "Stop recording";
+    controls.forEach((button) => (button.disabled = false));
   }
 }
-
-$("signin").addEventListener("click", async () => {
-  statusEl.textContent = "Google sign-in window opened. If this popup closes, sign in there and open the popup again.";
-  const r = await send({ type: "signIn" });
-  if (!r.ok) statusEl.textContent = r.error;
+async function request(msg) {
+  const result = await send(msg);
+  if (!result?.ok) throw new Error(result?.error || "The extension did not respond. Reopen the popup.");
+  return result;
+}
+function menu(open) {
+  $("account-menu").hidden = !open;
+  $("profile").setAttribute("aria-expanded", String(open));
+}
+$("profile").onclick = () => menu($("account-menu").hidden);
+document.addEventListener("click", (e) => {
+  if (!$("account").contains(e.target)) menu(false);
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape" || e.defaultPrevented) return;
+  if (!$("account-menu").hidden) {
+    e.preventDefault();
+    menu(false);
+    $("profile").focus();
+  } else if (!$("history").hidden) {
+    e.preventDefault();
+    showRecent(false);
+  }
 });
 
-$("signout").addEventListener("click", async () => {
-  await send({ type: "signOut" });
-  statusEl.textContent = "";
-});
+function showMic(ready) {
+  $("mic").disabled = Boolean(ready);
+  $("mic-detail").textContent = ready ? "Meeting audio and your voice" : "Meeting audio only";
+  $("mic-state").textContent = ready ? "Ready" : "Set up";
+  $("mic").title = ready ? "Microphone access granted" : "Allow access to include your voice";
+}
 
-// Works even if the popup stayed open during sign-in.
-chrome.storage.onChanged.addListener((changes, area) => {
-  if (area !== "local" || !changes.auth) return;
-  statusEl.textContent = "";
-  showAuth(changes.auth.newValue || null);
-  if (changes.auth.newValue) chrome.storage.local.get("userName").then((s) => { if (s.userName) nameEl.value = s.userName; });
-});
+// Load history only on demand, so it never pushes the record button off-screen.
+let historyRequest = 0;
+function showRecent(open) {
+  menu(false);
+  $("recent").setAttribute("aria-expanded", String(open));
+  $("setup").hidden = open || !user || Boolean(recording);
+  $("history").hidden = !open;
+  $("history-list").replaceChildren();
+  historyRequest++;
+  if (open) {
+    $("back").focus({ preventScroll: true });
+    loadHistory();
+  } else if (!$("recent").hidden) {
+    $("recent").focus({ preventScroll: true });
+  }
+}
+$("recent").onclick = () => showRecent($("history").hidden);
+$("back").onclick = () => showRecent(false);
+$("retry").onclick = () => loadHistory();
 
 async function loadHistory() {
-  const r = await send({ type: "history" });
-  const box = $("historyList");
-  box.textContent = "";
-  if (!r.ok || !r.sessions.length) { $("history").hidden = true; return; }
-  $("history").hidden = false;
-  for (const s of r.sessions) {
-    const a = document.createElement("a");
-    const when = s.startedAt ? new Date(s.startedAt).toLocaleDateString(undefined, { day: "numeric", month: "short" }) : "";
-    a.textContent = s.title || s.id;
-    const small = document.createElement("small");
-    small.textContent = ` · ${when}${s.status && s.status !== "minutes_ready" ? " · " + s.status.replace("_", " ") : ""}`;
-    a.append(small);
-    a.title = s.title || s.id;
-    a.onclick = () => send({ type: "openReview", sessionId: s.id });
-    box.append(a);
+  if (!user || recording || $("history").hidden) return;
+  const id = ++historyRequest;
+  const list = $("history-list");
+  const note = $("history-note");
+  list.replaceChildren();
+  $("retry").hidden = true;
+  note.textContent = "Loading recordings…";
+  let result;
+  try {
+    result = await request({ type: "history" });
+    if (id !== historyRequest) return;
+    if (!Array.isArray(result.sessions)) throw new Error("Unexpected response");
+  } catch {
+    if (id !== historyRequest) return;
+    note.textContent = "Couldn’t load recordings. Check that your server is running.";
+    $("retry").hidden = false;
+    return;
+  }
+  note.textContent = result.sessions.length
+    ? ""
+    : "Your last five recordings will appear here after you finish a meeting.";
+  for (const s of result.sessions) {
+    const button = document.createElement("button");
+    button.className = "entry";
+    button.innerHTML =
+      '<svg class="icon" viewBox="0 0 24 24"><path d="M5 2h9l5 5v15H5zM14 2v6h5"/></svg><span></span><small></small><svg class="icon" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>';
+    const date = s.startedAt
+      ? new Date(s.startedAt).toLocaleDateString("en-GB", { day: "numeric", month: "short" })
+      : "";
+    button.querySelector("span").textContent = s.title || s.id;
+    button.querySelector("small").textContent =
+      s.status === "minutes_ready" ? date : (s.status || date).replaceAll("_", " ");
+    button.title = (s.title || s.id) + " · " + date;
+    button.onclick = () => run(() => request({ type: "openReview", sessionId: s.id }));
+    list.append(button);
   }
 }
-
-// ---------- recording ----------
-
-// Remember the language choice and agenda draft between popup openings.
-chrome.storage.local.get(["minutesLanguage", "agendaDraft", "userName"]).then((s) => {
-  if (s.userName) nameEl.value = s.userName;
-  if (s.minutesLanguage) langEl.value = s.minutesLanguage;
-  if (s.agendaDraft) agendaEl.value = s.agendaDraft;
+function showAuth(auth) {
+  user = auth?.user || null;
+  menu(false);
+  if (user) {
+    $("who").textContent = user.email || user.name;
+    const parts = (user.name || user.email || "?").trim().split(/\s+/);
+    $("initials").textContent = [parts[0], parts.length > 1 ? parts.at(-1) : ""]
+      .map((word) => Array.from(word)[0] || "")
+      .join("")
+      .toUpperCase();
+    const image = $("avatar");
+    image.hidden = true;
+    $("initials").hidden = false;
+    image.onload = () => {
+      image.hidden = false;
+      $("initials").hidden = true;
+    };
+    image.onerror = () => {
+      image.hidden = true;
+      $("initials").hidden = false;
+    };
+    if (user.picture) image.src = user.picture;
+    else image.removeAttribute("src");
+    if (!$("myname").value) $("myname").value = user.name || "";
+  }
+  render();
+}
+function render() {
+  clearInterval(timer);
+  animation?.kill();
+  historyRequest++;
+  $("history").hidden = true;
+  $("history-list").replaceChildren();
+  $("recent").hidden = document.querySelector(".divider").hidden = !user || Boolean(recording);
+  $("recent").setAttribute("aria-expanded", "false");
+  $("account").hidden = !user;
+  $("loggedout").hidden = Boolean(user || recording);
+  $("setup").hidden = !user || Boolean(recording);
+  $("active").hidden = !recording;
+  $("signout").hidden = Boolean(recording);
+  if (!recording) {
+    syncName();
+    return;
+  }
+  const tick = () => {
+    const seconds = Math.max(0, Math.floor((Date.now() - recording.startedAt) / 1000));
+    const pad = (n) => String(n).padStart(2, "0");
+    $("timer").textContent = pad(Math.floor(seconds / 60)) + ":" + pad(seconds % 60);
+  };
+  tick();
+  timer = setInterval(tick, 1000);
+  $("source").textContent = recording.withMic ? "Tab audio + microphone" : "Tab audio only · microphone off";
+  const wave = $("wave");
+  wave.replaceChildren();
+  for (let i = 0; i < 41; i++) {
+    const bar = document.createElement("i");
+    bar.style.height = 6 + Math.round(Math.abs(Math.sin(i * 0.62) * Math.cos(i * 0.16)) * 46) + "px";
+    wave.append(bar);
+  }
+  // Visual recording indicator. Audio stays in the offscreen document.
+  if (window.gsap && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    animation = gsap.to("#wave i", {
+      scaleY: 0.32,
+      duration: 0.44,
+      stagger: { each: 0.035, repeat: -1, yoyo: true },
+      ease: "sine.inOut",
+    });
+  }
+}
+$("signin").onclick = () =>
+  run(async () => {
+    status("Finish signing in with Google, then reopen the extension if it closes.");
+    await request({ type: "signIn" });
+    status();
+  });
+$("signout").onclick = () =>
+  run(async () => {
+    menu(false);
+    await request({ type: "signOut" });
+    await local.remove(["userName", "agendaDraft"]);
+    $("myname").value = $("agenda").value = "";
+    showAuth(null);
+  });
+$("mic").onclick = () => run(() => chrome.tabs.create({ url: chrome.runtime.getURL("permission.html") }));
+const nameInput = $("myname");
+let previousName = "";
+function syncName() {
+  const name = nameInput.value.trim();
+  $("display-name").textContent = name || "Add your name";
+  $("edit-name").title = name ? "Edit " + name : "Add your name";
+}
+function editName() {
+  if (!nameInput.hidden) return;
+  previousName = nameInput.value;
+  $("edit-name").hidden = true;
+  nameInput.hidden = $("done-name").hidden = false;
+  nameInput.focus();
+  nameInput.select();
+}
+function finishName(cancel = false, restoreFocus = false) {
+  if (nameInput.hidden) return;
+  nameInput.value = cancel ? previousName : nameInput.value.trim();
+  local.set({ userName: nameInput.value });
+  nameInput.hidden = $("done-name").hidden = true;
+  $("edit-name").hidden = false;
+  syncName();
+  if (restoreFocus) $("edit-name").focus();
+}
+$("edit-name").onclick = editName;
+document.querySelector(".identity label").onclick = (event) => {
+  event.preventDefault();
+  editName();
+};
+nameInput.oninput = () => local.set({ userName: nameInput.value.trim() });
+nameInput.onkeydown = (event) => {
+  if (event.isComposing || !["Enter", "Escape"].includes(event.key)) return;
+  event.preventDefault();
+  finishName(event.key === "Escape", true);
+};
+$("done-name").onclick = () => finishName(false, true);
+document.querySelector(".identity").addEventListener("focusout", (event) => {
+  if (!event.currentTarget.contains(event.relatedTarget)) finishName();
 });
-nameEl.oninput = () => chrome.storage.local.set({ userName: nameEl.value.trim() });
-langEl.onchange = () => chrome.storage.local.set({ minutesLanguage: langEl.value });
-agendaEl.oninput = () => chrome.storage.local.set({ agendaDraft: agendaEl.value });
-
-function render(recording) {
-  setupEl.hidden = !!recording;
-  if (recording) {
-    toggle.textContent = "Stop recording";
-    toggle.className = "stop";
-    const mins = Math.floor((Date.now() - recording.startedAt) / 60000);
-    statusEl.textContent = `Recording ${recording.withMic ? "(tab + mic)" : "(tab only)"} · ${mins} min`;
-  } else {
-    toggle.textContent = "Start recording";
-    toggle.className = "start";
-  }
-}
-
-toggle.addEventListener("click", async () => {
-  toggle.disabled = true;
-  statusEl.textContent = "";
-  const { recording } = await send({ type: "state" });
-  let reply;
-  if (recording) {
-    reply = await send({ type: "stop" });
-    if (reply.ok) statusEl.textContent = "Stopped. The review page will open…";
-  } else {
+$("agenda").oninput = () => local.set({ agendaDraft: $("agenda").value });
+$("spoken").onchange = () => local.set({ spokenLanguage: $("spoken").value });
+const lang = () => document.querySelector('input[name="lang"]:checked').value;
+document
+  .querySelectorAll('input[name="lang"]')
+  .forEach((radio) => (radio.onchange = () => local.set({ minutesLanguage: lang() })));
+$("start").onclick = () =>
+  run(async () => {
+    $("start").querySelector("span").textContent = "Starting…";
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-    const agenda = agendaEl.value.split("\n").map((a) => a.trim()).filter(Boolean);
-    reply = await send({ type: "start", tabId: tab.id, agenda, minutesLanguage: langEl.value, userName: nameEl.value.trim() });
-    if (reply.ok) chrome.storage.local.remove("agendaDraft");
+    if (!tab?.id) throw new Error("Open a Google Meet call first.");
+    const result = await request({
+      type: "start",
+      tabId: tab.id,
+      minutesLanguage: lang(),
+      spokenLanguage: $("spoken").value,
+      userName: $("myname").value.trim(),
+      agenda: $("agenda")
+        .value.split(/\r?\n/)
+        .map((v) => v.trim())
+        .filter(Boolean),
+    });
+    recording = result.recording;
+    $("agenda").value = "";
+    await local.remove("agendaDraft");
+    render();
+  });
+$("stop").onclick = () =>
+  run(async () => {
+    $("stop").querySelector("span").textContent = "Finishing…";
+    await request({ type: "stop" });
+    recording = null;
+    render();
+    status("Recording stopped. Your review will open in a new tab.");
+  });
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === "local") {
+    if (changes.auth) {
+      status();
+      showAuth(changes.auth.newValue);
+    }
+    if (changes.micGranted) showMic(changes.micGranted.newValue);
   }
-  if (!reply.ok) statusEl.textContent = reply.error;
-  else render(reply.recording);
-  toggle.disabled = false;
+  if (area === "session" && changes.recording) {
+    recording = changes.recording.newValue || null;
+    render();
+  }
 });
-
-// Offscreen documents cannot show a permission prompt, so the mic
-// permission is granted once from a normal extension page.
-micBtn.addEventListener("click", () => {
-  chrome.tabs.create({ url: chrome.runtime.getURL("permission.html") });
+run(async () => {
+  const [prefs, auth, state] = await Promise.all([
+    local.get(["minutesLanguage", "spokenLanguage", "userName", "agendaDraft", "micGranted"]),
+    request({ type: "auth" }),
+    request({ type: "state" }),
+  ]);
+  $("myname").value = prefs.userName || "";
+  $("agenda").value = prefs.agendaDraft || "";
+  $("spoken").value = prefs.spokenLanguage || "auto";
+  if (!$("spoken").value) $("spoken").value = "auto";
+  document.querySelector('input[value="' + (prefs.minutesLanguage === "hi" ? "hi" : "en") + '"]').checked =
+    true;
+  showMic(prefs.micGranted);
+  recording = state.recording;
+  showAuth(auth.auth);
 });
-
-chrome.storage.local.get("micGranted").then(({ micGranted }) => {
-  if (micGranted) micBtn.style.display = "none";
-});
-
-send({ type: "auth" }).then((r) => showAuth(r.ok ? r.auth : null));
-send({ type: "state" }).then((r) => r.ok && render(r.recording));

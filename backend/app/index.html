@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="theme-color" content="#fff8ef" />
+
+  <title>Meet Minute • Google Meet to PDF</title>
+
+  <meta name="description"
+    content="Record your Google Meet call, edit the minutes, and download a PDF in English or Hindi." />
+
+  <link rel="icon" href="assets/logo.svg" />
+
+  <link rel="preload" href="assets/fonts/dm-serif-display-latin-400-normal.woff2" as="font" type="font/woff2"
+    crossorigin />
+
+  <link rel="preload" href="assets/fonts/dm-serif-display-latin-400-italic.woff2" as="font" type="font/woff2"
+    crossorigin />
+
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="assets/base.css" />
+  <link rel="stylesheet" href="assets/vendor/lenis.css" />
+  <link rel="stylesheet" href="assets/home.css?v=2" />
+
+  <!-- Animation libraries -->
+  <script defer src="assets/vendor/gsap.min.js"></script>
+  <script defer src="assets/vendor/ScrollTrigger.min.js"></script>
+  <script defer src="assets/vendor/lenis.min.js"></script>
+
+  <!-- Main JavaScript -->
+  <script defer src="assets/home.js?v=2"></script>
+</head>
+
+<body id="top">
+
+  <!-- Chrome icon -->
+  <svg aria-hidden="true" class="defs" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="chrome" viewBox="0 0 32 32" fill="currentColor">
+
+      <circle cx="16" cy="16" r="5.8" />
+
+      <path
+        d="M3.8 7.25A15 15 0 0 1 29.1 8.7H16a7.3 7.3 0 0 0-7.25 6.4zM30 10.5a15 15 0 0 1-13.1 20.47l6.22-11.16a7.6 7.6 0 0 0-1.63-9.31zM14.8 30.94A15 15 0 0 1 2.78 8.95l6.52 11a7.68 7.68 0 0 0 9.75 3.03z" />
+
+    </symbol>
+  </svg>
+
+  <a href="#main" class="skip">Skip to content</a>
+
+  <!-- Navigation -->
+  <header class="topbar">
+
+    <a class="brand" href="#top">
+      <img src="assets/logo.svg" alt="" />
+      Meet Minute
+    </a>
+
+    <button id="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="nav">
+      <svg class="icon" viewBox="0 0 24 24">
+        <path d="M3 6h18M3 12h18M3 18h18" />
+      </svg>
+    </button>
+
+    <nav id="nav" aria-label="Main menu">
+
+      <a href="#how">How it works</a>
+
+      <a href="assets/sample.pdf" target="_blank" rel="noopener">
+        Sample PDF
+      </a>
+
+      <a href="#faq">FAQ</a>
+
+      <a class="privacy" href="assets/privacy.html">
+        Privacy
+        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16">
+          <path d="M2 14 14 2M3 2h11v11" fill="none" stroke="currentColor" stroke-width="1.5" />
+        </svg>
+      </a>
+
+    </nav>
+
+  </header>
+
+  <main id="main">
+
+    <!-- Hero section -->
+    <section class="hero" aria-labelledby="headline">
+
+      <div class="stage">
+
+        <div class="intro">
+
+          <p class="eyebrow">
+
+            <svg viewBox="0 0 40 32" width="32" height="26" aria-hidden="true">
+              <path fill="#00832d" d="M28 12 38 4q2-1 2 1v22q0 2-2 1l-10-8z" />
+
+              <path fill="#00ac47" d="M8 24h14v-8h8v13q0 3-3 3H8z" />
+
+              <path fill="#2684fc" d="M0 8h8v16H0z" />
+
+              <path fill="#0066da" d="M0 24h8v8H3q-3 0-3-3z" />
+
+              <path fill="#ffba00" d="M8 0h19q3 0 3 3v13h-8V8H8z" />
+
+              <path fill="#e94235" d="M0 8 8 0v8z" />
+
+              <path fill="#0f9d58" d="m22 16 8-6v12z" />
+
+            </svg>
+
+            For Google Meet
+
+          </p>
+
+          <h1 id="headline">
+            The meeting ends.<br />
+            <em>The notes stay.</em>
+          </h1>
+
+          <p class="lead">
+            Record your Google Meet call, review the minutes,
+            <br class="wide" />
+            and download a PDF in English or Hindi.
+          </p>
+
+          <a href="assets/meet-minute-extension.zip" class="btn install">
+            <svg aria-hidden="true">
+              <use href="#chrome" />
+            </svg>
+
+            Add to Chrome
+          </a>
+
+        </div>
+
+        <!-- Hero illustrations -->
+        <div class="scene" aria-hidden="true">
+
+          <img class="still photos" src="assets/art/photos.webp" alt="" fetchpriority="high" />
+
+          <img class="still note" src="assets/art/note.webp" alt="" fetchpriority="high" />
+
+          <!-- Animated waveform and paper plane -->
+          <svg class="flight" viewBox="0 0 1100 195" fill="none" preserveAspectRatio="none">
+            <path id="trail"
+              d="M15 4C54 116 98 122 136 121q6 0 9-9t8 3q5 29 9 0t9 6q6 42 11-14t10 6q4 66 11 0t11 5q6 32 11-2t11 1q4 15 11 3t13 1c42 1 79 8 120 24 153 63 266-4 236-36-23-25-84 0-40 44 54 57 265 48 454-67"
+              stroke="#cf401d" stroke-width="1.65" stroke-linecap="round" vector-effect="non-scaling-stroke" />
+
+            <image class="plane" href="assets/plane.svg" x="1009" y="29" width="88" height="65" />
+
+          </svg>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- How it works -->
+    <section id="how" class="wrap story" aria-labelledby="how-title">
+
+      <div class="steps">
+
+        <p class="kicker">How it works</p>
+
+        <h2 id="how-title">
+          From conversation<br />
+          <em>to minutes.</em>
+        </h2>
+
+        <ol>
+
+          <li>
+            <h3>Record the call</h3>
+
+            <p>
+              Ask for permission, turn on Meet captions
+              and start recording.
+            </p>
+          </li>
+
+          <li>
+            <h3>Review the draft</h3>
+
+            <p>
+              Edit the notes, correct speaker names and
+              check what was left out.
+            </p>
+          </li>
+
+          <li>
+            <h3>Download your PDF</h3>
+
+            <p>
+              Choose English or Hindi and decide whether
+              to include the transcript.
+            </p>
+          </li>
+
+        </ol>
+
+      </div>
+
+      <figure>
+
+        <svg class="loop" viewBox="0 0 230 190" aria-hidden="true">
+          <path d="M20 185C48 122 190 138 147 83S68 96 110 101C159 107 211 56 222 3" />
+        </svg>
+
+        <img src="assets/art/folder.webp" alt="A sample Launch sync PDF with the decision, owners and deadlines."
+          loading="lazy" width="1080" height="1211" />
+
+        <figcaption>
+
+          <a href="assets/sample.pdf" target="_blank" rel="noopener">
+            <svg class="icon" viewBox="0 0 24 24">
+              <path d="M5 2h9l5 5v15H5zM14 2v6h5M9 13h6m-6 4h4" />
+            </svg>
+
+            View sample PDF
+
+            <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16">
+              <path d="M2 14 14 2M3 2h11v11" fill="none" stroke="currentColor" stroke-width="1.5" />
+            </svg>
+
+          </a>
+
+        </figcaption>
+
+      </figure>
+
+    </section>
+
+    <!-- FAQ section -->
+    <section id="faq" class="wrap faq" aria-labelledby="faq-title">
+
+      <div>
+
+        <h2 id="faq-title">
+          Common<br />
+          <em>questions.</em>
+        </h2>
+
+        <svg class="faq-flight" viewBox="0 0 410 180" aria-hidden="true">
+          <path d="M-8 60C105 205 269 127 195 82C148 52 102 126 190 133Q247 137 320 78" />
+
+          <image href="assets/plane.svg" x="295" y="21" width="112" height="75" />
+
+        </svg>
+
+      </div>
+
+      <div class="questions">
+
+        <!-- FAQ 1 -->
+        <details open>
+
+          <summary>
+            Can I edit my minutes?
+
+            <span class="toggle-icon" aria-hidden="true">
+              <span></span>
+            </span>
+          </summary>
+
+          <div class="answer">
+            <p>
+              Yes. Change the text, speaker names and action
+              items before you approve the PDF.
+            </p>
+          </div>
+
+        </details>
+
+        <!-- FAQ 2 -->
+        <details>
+
+          <summary>
+            Which languages can I use?
+
+            <span class="toggle-icon" aria-hidden="true">
+              <span></span>
+            </span>
+          </summary>
+
+          <div class="answer">
+
+            <p>
+              Choose English, Hindi or Hinglish for the
+              conversation. Other Indian languages are
+              available when the server has Sarvam AI
+              configured. Your PDF can be in English or Hindi.
+            </p>
+
+          </div>
+
+        </details>
+
+        <!-- FAQ 3 -->
+        <details>
+
+          <summary>
+            Do I need to turn on captions?
+
+            <span class="toggle-icon" aria-hidden="true">
+              <span></span>
+            </span>
+          </summary>
+
+          <div class="answer">
+
+            <p>
+              Captions help match names to voices. Without
+              them, you can still record and replace speaker
+              labels during review.
+            </p>
+
+          </div>
+
+        </details>
+
+        <!-- FAQ 4 -->
+        <details>
+
+          <summary>
+            What happens to the audio?
+
+            <span class="toggle-icon" aria-hidden="true">
+              <span></span>
+            </span>
+          </summary>
+
+          <div class="answer">
+
+            <p>
+              By default, the server deletes audio after
+              transcription. If transcription fails, it keeps
+              audio temporarily for a retry.
+
+              See
+              <a href="assets/privacy.html">
+                how your data is handled
+              </a>.
+            </p>
+
+          </div>
+
+        </details>
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer>
+
+    <div class="wrap">
+
+      <div class="last-call">
+
+        <h2>Ready for your next call?</h2>
+
+        <a href="assets/meet-minute-extension.zip" class="btn install">
+
+          <svg aria-hidden="true">
+            <use href="#chrome" />
+          </svg>
+
+          Add to Chrome
+
+        </a>
+
+      </div>
+
+      <div class="bottom">
+
+        <a class="brand" href="#top">
+          <img src="assets/logo.svg" alt="" />
+          Meet Minute
+        </a>
+
+        <a href="assets/privacy.html">Privacy</a>
+
+        <a href="#top">Back to top ↑</a>
+
+      </div>
+
+    </div>
+
+  </footer>
+
+  <!-- Installation dialog -->
+  <dialog id="setup" aria-labelledby="install-title" data-lenis-prevent>
+
+    <button class="close" aria-label="Close installation guide">
+      ×
+    </button>
+
+    <p class="kicker">Chrome • Developer build</p>
+
+    <h2 id="install-title">Install Meet Minute</h2>
+
+    <p>
+      This version needs the Meet Minute server running
+      on your computer at <strong>localhost:8787</strong>.
+      Use desktop Chrome.
+    </p>
+
+    <ol>
+
+      <li>Download the ZIP and extract it.</li>
+
+      <li>
+        Open <code>chrome://extensions</code> in Chrome
+        and turn on <strong>Developer mode</strong>.
+      </li>
+
+      <li>
+        Choose <strong>Load unpacked</strong> and select
+        the folder containing <code>manifest.json</code>.
+      </li>
+
+      <li>Pin Meet Minute and sign in with Google.</li>
+
+    </ol>
+
+    <a class="btn" href="assets/meet-minute-extension.zip" download>
+      Download extension ZIP
+    </a>
+
+  </dialog>
+
+</body>
+
+</html>

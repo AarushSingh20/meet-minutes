@@ -10,7 +10,8 @@ from pathlib import Path
 from dotenv import load_dotenv
 from fastapi import BackgroundTasks, Depends, FastAPI, Header, HTTPException, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
+from fastapi.responses import FileResponse, HTMLResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 load_dotenv(Path(__file__).resolve().parent.parent / ".env")
@@ -60,6 +61,9 @@ async def lifespan(_app: FastAPI):
 
 
 app = FastAPI(title="Meet Minutes API", version="0.3.0", lifespan=lifespan)
+WEB_DIR = Path(__file__).resolve().parent
+app.mount("/assets", StaticFiles(directory=WEB_DIR / "assets"), name="assets")
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],  # tighten to the extension origin before launch
@@ -130,7 +134,7 @@ class MinutesOptions(BaseModel):
 
 @app.get("/", include_in_schema=False)
 def root():
-    return RedirectResponse("/docs")
+    return FileResponse(WEB_DIR / "index.html", media_type="text/html")
 
 
 @app.get("/health")

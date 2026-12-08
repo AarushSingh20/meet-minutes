@@ -1,0 +1,214 @@
+@font-face {
+  font-family: "DM Sans";
+  src: url(fonts/sans.woff2) format("woff2");
+  font-weight: 100 1000;
+  font-display: swap;
+}
+@font-face {
+  font-family: "DM Serif";
+  src: url(fonts/dm-serif-display-latin-400-normal.woff2) format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "DM Serif";
+  src: url(fonts/dm-serif-display-latin-400-italic.woff2) format("woff2");
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Noto Hindi";
+  src: url(fonts/hindi.woff2) format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0900-097F;
+}
+:root {
+  --paper: #fffaf4;
+  --ink: #261710;
+  --muted: #6b5a51;
+  --red: #c43c1c;
+  --dark-red: #a43014;
+  --wash: #ffe9d8;
+  --rule: #e1d5cb;
+  --serif: "DM Serif", "Noto Hindi", Georgia, serif;
+  --sans: "DM Sans", "Noto Hindi", "Nirmala UI", Arial, sans-serif;
+  color-scheme: light;
+}
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 1rem/1.5 var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+::selection {
+  background: #ffd5b8;
+  color: #31170e;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+button,
+a,
+summary {
+  touch-action: manipulation;
+}
+button,
+summary,
+select {
+  cursor: pointer;
+}
+button {
+  background: none;
+  border: 0;
+  padding: 0;
+}
+button:disabled {
+  cursor: wait;
+  opacity: 0.55;
+}
+:focus-visible {
+  outline: 3px solid #994321;
+  outline-offset: 4px;
+}
+a {
+  color: inherit;
+  text-underline-offset: 0.22em;
+}
+a:hover,
+.text-link:hover {
+  color: var(--red);
+}
+h1,
+h2,
+h3,
+p,
+figure {
+  margin: 0;
+}
+svg {
+  display: block;
+  flex-shrink: 0;
+}
+.icon {
+  width: 1.15em;
+  height: 1.15em;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vertical-align: middle;
+  display: inline-block;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38em;
+  font-size: 1.45rem;
+  font-weight: 850;
+  letter-spacing: -0.055em;
+  text-decoration: none;
+  line-height: 1.05;
+  white-space: nowrap;
+}
+.brand img {
+  width: 1.5em;
+  display: block;
+}
+.brand:hover {
+  color: inherit;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65em;
+  background: var(--red);
+  color: #fff;
+  border: 1px solid transparent;
+  border-radius: 0.65em;
+  padding: 0.8em 1.4em;
+  text-decoration: none;
+  font-weight: 750;
+  line-height: 1.28;
+  letter-spacing: -0.02em;
+}
+.btn:hover {
+  background: var(--dark-red);
+  color: #fff;
+}
+.btn:active {
+  background: #81240f;
+}
+.outline {
+  background: #fffdf9;
+  color: var(--ink);
+  border-color: #c9b8ac;
+}
+.outline:hover {
+  background: var(--wash);
+  color: var(--ink);
+}
+select {
+  appearance: none;
+  background: transparent
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2347352e' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
+    right 0.7rem center no-repeat;
+  border: 1px solid #cebfb3;
+  border-radius: 6px;
+  padding: 0.55em 2.1rem 0.55em 0.7em;
+  width: 100%;
+}
+input[type="checkbox"] {
+  accent-color: var(--red);
+  width: 1.05rem;
+  height: 1.05rem;
+  flex-shrink: 0;
+}
+dialog {
+  margin: auto;
+  color: var(--ink);
+  width: min(490px, 94vw);
+  max-height: 89dvh;
+  border: 0;
+  background: var(--paper);
+  border-radius: 20px;
+  padding: clamp(22px, 4vw, 38px);
+  box-shadow: 0 30px 90px #2a180f35;
+}
+dialog::backdrop {
+  background: #21130db3;
+  backdrop-filter: blur(4px);
+}
+dialog h2 {
+  font: 400 2rem/1.15 var(--serif);
+  letter-spacing: -0.035em;
+  margin: 0 28px 16px 0;
+}
+dialog p {
+  color: var(--muted);
+  margin-bottom: 1em;
+}
+.close {
+  font-size: 1.7rem;
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  width: 40px;
+  height: 40px;
+  line-height: 1;
+}
+.close:hover {
+  color: var(--red);
+}

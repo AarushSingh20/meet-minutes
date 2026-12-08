@@ -1,4 +1,4 @@
-"""Transcribes each recorded track with Deepgram and merges them into one timeline.
+"""Transcribes each recorded track with Deepgram or Sarvam and merges them into one timeline.
 
 Mic lines are labelled "You"; tab lines keep Deepgram's speaker numbers until
 name-matching is added (phase 3). Returns None when no API key is configured.
@@ -59,7 +59,7 @@ def remove_echo(lines: list[dict], window: float = 2.0, threshold: float = 0.6) 
     return kept
 
 
-async def transcribe_session(directory: Path) -> dict | None:
+async def _deepgram_lines(directory: Path) -> tuple[list[dict], str] | None:
     key = os.getenv("DEEPGRAM_API_KEY")
     if not key:
         return None
@@ -99,6 +99,20 @@ async def transcribe_session(directory: Path) -> dict | None:
                     "confidence": u.get("confidence"),
                 })
 
+    return lines, language
+
+
+async def transcribe_session(directory: Path, spoken_language: str = "auto") -> dict | None:
+    """Select the requested provider and keep the common transcript shape."""
+    from .transcribe_sarvam import is_sarvam_language, sarvam_lines
+
+    if is_sarvam_language(spoken_language):
+        lines, language = await sarvam_lines(directory, spoken_language)
+    else:
+        result = await _deepgram_lines(directory)
+        if result is None:
+            return None
+        lines, language = result
     lines.sort(key=lambda l: l["start"])
     before = len(lines)
     lines = remove_echo(lines)

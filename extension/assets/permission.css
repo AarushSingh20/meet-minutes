@@ -1,0 +1,13 @@
+main {
+  width: min(90%, 510px);
+  margin: 15vh auto;
+}
+h1 {
+  font: 400 2.7rem/1.1 var(--serif);
+  letter-spacing: -0.04em;
+  margin: 32px 0 16px;
+}
+#msg {
+  color: #9e2b10;
+  margin: 22px 0;
+}

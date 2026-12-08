@@ -1,448 +1,76 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Review minutes · Meet Minutes</title>
-    <style>
-        :root {
-            --blue: #1a73e8;
-            --line: #d0d7de;
-            --muted: #57606a;
-            --bg: #f6f8fa;
-            --red: #d93025;
-        }
-
-        * {
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: system-ui, 'Nirmala UI', 'Noto Sans Devanagari', sans-serif;
-            margin: 0;
-            background: var(--bg);
-            color: #1f2328;
-        }
-
-        .wrap {
-            max-width: 860px;
-            margin: 0 auto;
-            padding: 24px 20px 120px;
-        }
-
-        h1 {
-            font-size: 20px;
-            margin: 0 0 4px;
-        }
-
-        h2 {
-            font-size: 15px;
-            margin: 0 0 10px;
-            color: var(--blue);
-        }
-
-        .sub {
-            color: var(--muted);
-            font-size: 13px;
-            margin-bottom: 20px;
-        }
-
-        .card {
-            background: #fff;
-            border: 1px solid var(--line);
-            border-radius: 10px;
-            padding: 16px;
-            margin-bottom: 14px;
-        }
-
-        input[type=text],
-        textarea,
-        select {
-            width: 100%;
-            font: inherit;
-            font-size: 14px;
-            padding: 7px 9px;
-            border: 1px solid var(--line);
-            border-radius: 6px;
-        }
-
-        textarea {
-            resize: vertical;
-            min-height: 38px;
-        }
-
-        .row {
-            display: flex;
-            gap: 8px;
-            align-items: flex-start;
-            margin-bottom: 6px;
-        }
-
-        .row> :first-child {
-            flex: 1;
-        }
-
-        .ts {
-            font-family: monospace;
-            font-size: 12px;
-            color: var(--muted);
-            padding-top: 9px;
-            min-width: 46px;
-        }
-
-        button {
-            font: inherit;
-            font-size: 13px;
-            border: 1px solid var(--line);
-            background: #fff;
-            border-radius: 6px;
-            padding: 6px 10px;
-            cursor: pointer;
-        }
-
-        button.x {
-            color: var(--red);
-            padding: 6px 9px;
-        }
-
-        button.add {
-            color: var(--blue);
-            border-style: dashed;
-        }
-
-        button.primary {
-            background: var(--blue);
-            color: #fff;
-            border-color: var(--blue);
-            padding: 10px 18px;
-            font-size: 15px;
-        }
-
-        .agenda-item {
-            border-left: 3px solid var(--blue);
-            padding-left: 10px;
-            margin-bottom: 14px;
-        }
-
-        .actions-grid {
-            display: grid;
-            grid-template-columns: 1fr 140px 130px auto;
-            gap: 6px;
-            margin-bottom: 6px;
-        }
-
-        .removed {
-            border: 1px solid var(--line);
-            border-radius: 8px;
-            padding: 10px;
-            margin-bottom: 8px;
-            background: #fffaf0;
-        }
-
-        .removed .meta {
-            font-size: 12px;
-            color: var(--muted);
-            margin-bottom: 6px;
-        }
-
-        .removed blockquote {
-            margin: 0;
-            font-size: 13px;
-            color: #444;
-            max-height: 120px;
-            overflow: auto;
-        }
-
-        .tag {
-            display: inline-block;
-            font-size: 11px;
-            font-weight: 600;
-            padding: 1px 7px;
-            border-radius: 10px;
-            background: #fde7e9;
-            color: var(--red);
-            margin-right: 6px;
-        }
-
-        .bar {
-            position: fixed;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            background: #fff;
-            border-top: 1px solid var(--line);
-            padding: 12px 20px;
-        }
-
-        .bar .inner {
-            max-width: 860px;
-            margin: 0 auto;
-            display: flex;
-            gap: 14px;
-            align-items: center;
-            flex-wrap: wrap;
-        }
-
-        .grow {
-            flex: 1;
-        }
-
-        #status {
-            text-align: center;
-            padding: 80px 20px;
-            color: var(--muted);
-            font-size: 15px;
-        }
-
-        .error {
-            color: var(--red);
-            white-space: pre-wrap;
-        }
-
-        label.inline {
-            display: flex;
-            gap: 6px;
-            align-items: center;
-            font-size: 14px;
-        }
-    </style>
+    <meta name="referrer" content="no-referrer" />
+    <title>Review minutes • Meet Minute</title>
+    <link rel="icon" href="/assets/logo.svg" />
+    <link rel="stylesheet" href="/assets/base.css" />
+    <link rel="stylesheet" href="/assets/review.css" />
+    <script defer src="/assets/review.js"></script>
 </head>
 
 <body>
-    <div class="wrap">
-        <div id="status">Loading…</div>
-        <div id="app" hidden></div>
-    </div>
-    <div class="bar" id="bar" hidden>
-        <div class="inner">
-            <label class="inline"><input type="checkbox" id="incTranscript" /> Include full transcript</label>
-            <label class="inline">Language
-                <select id="lang" style="width:auto">
-                    <option value="en">English</option>
-                    <option value="hi">हिन्दी</option>
-                </select>
-            </label>
-            <button id="regen">Regenerate</button>
-            <span class="grow"></span>
-            <span id="msg" style="font-size:13px;color:var(--muted)"></span>
-            <button class="primary" id="approve">Approve &amp; download PDF</button>
+    <header class="toolbar">
+        <div class="identity">
+            <a href="/" class="brand"><img src="/assets/logo.svg" alt="" />Meet Minute</a><span>Review minutes</span>
         </div>
+        <div class="actions" id="actions" hidden>
+            <button id="save" hidden>Save edits</button>
+            <button id="regenerate">
+                <svg class="icon" viewBox="0 0 24 24">
+                    <path d="M20 10a8.5 8.5 0 1 0-1 7M20 4v6h-6" />
+                </svg>Regenerate
+            </button>
+            <button id="approve" class="btn">
+                <svg class="icon" viewBox="0 0 24 24">
+                    <path d="M12 2v13m-5-5 5 5 5-5M4 14v7h16v-7" />
+                </svg><span>Approve &amp; download PDF</span>
+            </button>
+        </div>
+    </header>
+    <main id="waiting" aria-live="polite">
+        <h1>Opening your meeting…</h1>
+    </main>
+    <div id="workspace" hidden>
+        <nav class="outline-nav" aria-label="Meeting sections">
+            <h2>In this meeting</h2>
+            <div id="toc"></div>
+        </nav>
+        <main id="document"></main>
+        <aside>
+            <section id="settings">
+                <h2>PDF settings</h2>
+                <label for="language">Minutes language</label>
+                <select id="language">
+                    <option value="en">English</option>
+                    <option value="hi">Hindi (हिन्दी)</option>
+                </select>
+                <p id="language-hint" hidden>Regenerate to apply the language. Regenerating replaces your edits.</p>
+                <label class="check"><input type="checkbox" id="include" /> Include full transcript</label>
+            </section>
+            <section id="speakers">
+                <h2>Speakers</h2>
+                <div id="names"></div>
+                <button class="link" id="edit-names">Edit names</button>
+            </section>
+            <section id="removed">
+                <h2 id="removed-heading"></h2>
+                <p id="removed-copy"></p>
+                <button class="link" id="check-removed">Review passages →</button>
+            </section>
+        </aside>
     </div>
-
-    <script>
-        const id = location.pathname.split("/").pop();
-        // Login token: arrives in the #fragment from the extension, is kept in this site's storage, then hidden.
-        const hashToken = new URLSearchParams(location.hash.slice(1)).get("t");
-        if (hashToken) {
-            try { localStorage.setItem("mm_token", hashToken); } catch (e) { }
-            history.replaceState(null, "", location.pathname);
-        }
-        let TOKEN = "";
-        try { TOKEN = localStorage.getItem("mm_token") || ""; } catch (e) { }
-        const api = async (p, opt = {}) => {
-            const res = await fetch(`/sessions/${id}${p}`, { ...opt, headers: { ...(opt.headers || {}), Authorization: `Bearer ${TOKEN}` } });
-            const notYours = res.status === 404 && ((await res.clone().json().catch(() => ({}))).detail === "session not found");
-            if (res.status === 401 || notYours) {
-                document.body.innerHTML = "<div style='font-family:system-ui;max-width:480px;margin:80px auto;padding:0 16px'><h2>Please open this from the extension</h2><p>This recording is private. Click the Meet Minutes icon, sign in with Google, and open it from <b>Recent recordings</b>.</p></div>";
-                throw new Error("not signed in");
-            }
-            return res;
-        };
-        const $ = (s) => document.querySelector(s);
-        let M = null, T = null, S = null;
-
-        const STEPS = {
-            processing: "Uploading the last audio…", transcribing: "Converting speech to text…",
-            transcribed: "Transcript ready, writing minutes…", writing_minutes: "AI is writing the minutes…",
-        };
-
-        function fmt(sec) { sec = Math.floor(sec || 0); return `${String(Math.floor(sec / 60)).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}`; }
-        function tsOf(item) { const l = (item.lines || []).filter(i => T.lines[i]); return l.length ? fmt(T.lines[Math.min(...l)].start) : ""; }
-        function el(tag, attrs = {}, ...kids) {
-            const e = document.createElement(tag);
-            for (const [k, v] of Object.entries(attrs)) {
-                if (k.startsWith("on")) e.addEventListener(k.slice(2), v); else if (k in e) e[k] = v; else e.setAttribute(k, v);
-            }
-            kids.flat().forEach(k => e.append(k));
-            return e;
-        }
-        function autoGrow(t) { t.style.height = "auto"; t.style.height = t.scrollHeight + "px"; }
-        function area(obj, key, ph = "") {
-            const t = el("textarea", { value: obj[key] || "", placeholder: ph, oninput: e => { obj[key] = e.target.value; autoGrow(e.target); } });
-            requestAnimationFrame(() => autoGrow(t)); return t;
-        }
-
-        function citedList(list, emptyText) {
-            const box = el("div");
-            const draw = () => {
-                box.replaceChildren(
-                    ...list.map((it, i) => el("div", { className: "row" }, area(it, "text"), el("span", { className: "ts" }, tsOf(it)),
-                        el("button", { className: "x", title: "Remove", onclick: () => { list.splice(i, 1); draw(); } }, "✕"))),
-                    list.length ? "" : el("div", { className: "sub", style: "margin:0 0 6px" }, emptyText),
-                    el("button", { className: "add", onclick: () => { list.push({ text: "", lines: [] }); draw(); } }, "+ Add"),
-                );
-            };
-            draw(); return box;
-        }
-
-        function actionList(list) {
-            const box = el("div");
-            const draw = () => {
-                const inp = (o, k, ph) => el("input", { type: "text", value: o[k] || "", placeholder: ph, oninput: e => (o[k] = e.target.value) });
-                box.replaceChildren(
-                    el("div", { className: "actions-grid sub", style: "margin:0" }, el("span", {}, "Task"), el("span", {}, "Owner"), el("span", {}, "Due"), el("span")),
-                    ...list.map((a, i) => el("div", { className: "actions-grid" }, inp(a, "task", "Task"), inp(a, "owner", "Owner"), inp(a, "due", "Due"),
-                        el("button", { className: "x", onclick: () => { list.splice(i, 1); draw(); } }, "✕"))),
-                    el("button", { className: "add", onclick: () => { list.push({ task: "", owner: "", due: "", lines: [] }); draw(); } }, "+ Add action item"),
-                );
-            };
-            draw(); return box;
-        }
-        // Yellow notice when real names are missing (usually because Meet captions were off).
-        function namesNotice() {
-            const unnamed = new Set((T.lines || []).filter(l => l.source === "tab" && /^Speaker \d+$/.test(l.speaker)).map(l => l.speaker));
-            if (!unnamed.size) return "";
-            const why = S && S.hasCaptionNames === false
-                ? "Real names could not be read because Meet captions (CC) were not captured, probably because they were off."
-                : "Some voices could not be matched to a name.";
-            return el("div", { className: "card", style: "background:#fff8e1;border-color:#f0d27a" },
-                el("b", {}, "Some people appear as " + [...unnamed].sort().join(", ")),
-                el("div", { style: "font-size:13px;margin-top:4px" }, why + " Next time, click the CC (captions) button in Meet before you start recording.For this meeting, type the real names in the Speakers box below."));
-        }
-
-        // "Speakers" box: type real names; they are changed in the transcript and in the minutes.
-        function speakersCard() {
-            const names = [...new Set((T.lines || []).map(l => l.speaker))];
-            if (!names.length) return "";
-            const inputs = {};
-            const status = el("span", { style: "font-size:13px;color:var(--muted);margin-left:10px" });
-            const rows = names.map(n => {
-                const sample = (T.lines.find(l => l.speaker === n) || {}).text || "";
-                inputs[n] = el("input", { type: "text", value: n });
-                return el("div", { style: "margin-bottom:10px" },
-                    el("div", { style: "display:flex;gap:10px;align-items:center" },
-                        el("span", { style: "min-width:84px;font-size:13px;color:var(--muted)" }, n), inputs[n]),
-                    el("div", { className: "sub", style: "margin:3px 0 0 94px" }, "\u201C" + sample.slice(0, 90) + (sample.length > 90 ? "\u2026" : "") + "\u201D"));
-            });
-            const apply = el("button", {
-                className: "primary", onclick: async () => {
-                    const renames = {};
-                    for (const n of names) { const v = inputs[n].value.trim(); if (v && v !== n) renames[n] = v; }
-                    if (!Object.keys(renames).length) { status.textContent = "Nothing to change"; return; }
-                    status.textContent = "Saving\u2026";
-                    const H = { "Content-Type": "application/json" };
-                    const put = await api("/minutes", { method: "PUT", headers: H, body: JSON.stringify(M) }); // keep your edits
-                    if (!put.ok) { status.textContent = "Could not save your edits"; return; }
-                    const res = await api("/rename-speakers", { method: "POST", headers: H, body: JSON.stringify({ renames }) });
-                    if (!res.ok) { status.textContent = "Could not rename"; return; }
-                    const out = await res.json();
-                    T = out.transcript; if (out.minutes) M = out.minutes;
-                    render();
-                }
-            }, "Apply names");
-            return el("div", { className: "card" }, el("h2", {}, "Speakers"),
-                el("div", { className: "sub", style: "margin-bottom:10px" }, "Type a real name to replace it everywhere (summary, action items, transcript). Giving two speakers the same name merges them."),
-                ...rows, el("div", {}, apply, status));
-        }
-
-        function render() {
-            const d = M.draft;
-            const card = (title, ...body) => el("div", { className: "card" }, el("h2", {}, title), ...body);
-            const app = $("#app");
-            app.replaceChildren(
-                el("h1", {}, "Review your minutes"),
-                el("div", { className: "sub" }, "Check and edit before downloading. Nothing is final until you approve."),
-                namesNotice(),
-                speakersCard(),
-                card("Title", el("input", { type: "text", value: d.title || "", oninput: e => (d.title = e.target.value) })),
-                card("Summary", area(d, "summary")),
-                card("Key takeaways", citedList((d.key_takeaways = d.key_takeaways || []), "None")),
-                card("Agenda-wise discussion", ...d.agenda.map(a => el("div", { className: "agenda-item" },
-                    el("input", { type: "text", value: a.item, style: "font-weight:600;margin-bottom:6px", oninput: e => (a.item = e.target.value) }),
-                    citedList(a.points, "Not discussed")))),
-                card("Other discussion", citedList(d.other_discussion, "Nothing outside the agenda")),
-                card("Decisions", citedList(d.decisions, "No decisions recorded")),
-                card("Action items", actionList(d.action_items)),
-                card("Open questions", citedList(d.open_questions, "None")),
-                card(`Removed from the minutes (${M.removed.length})`,
-                    el("div", { className: "sub", style: "margin-bottom:10px" },
-                        "AI kept these out because they looked personal or off-topic. They never appear in the summary. Tick one only if it should appear in the full transcript."),
-                    ...(M.removed.length ? M.removed.map(r => {
-                        const [a, b] = [Math.min(r.from_line, r.to_line), Math.max(r.from_line, r.to_line)];
-                        const text = T.lines.slice(a, b + 1).map(l => `${l.speaker}: ${l.text}`).join("\n");
-                        return el("div", { className: "removed" },
-                            el("div", { className: "meta" }, el("span", { className: "tag" }, r.category.replace("_", " ")), `${fmt(r.start)}–${fmt(r.end)} · ${r.reason}`),
-                            el("blockquote", { style: "white-space:pre-wrap" }, text),
-                            el("label", { className: "inline", style: "margin-top:6px;font-size:13px" },
-                                el("input", { type: "checkbox", checked: !!r.restored, onchange: e => (r.restored = e.target.checked) }), "Show in full transcript"));
-                    }) : [el("div", { className: "sub" }, "Nothing was removed.")]),
-                ),
-            );
-            $("#incTranscript").checked = !!M.includeTranscript;
-            $("#lang").value = M.language || "en";
-            $("#status").hidden = true; app.hidden = false; $("#bar").hidden = false;
-        }
-
-        async function load() {
-            const s = await (await api("")).json();
-            S = s;
-            if (s.status === "minutes_ready") {
-                [M, T] = await Promise.all([(await api("/minutes")).json(), (await api("/transcript")).json()]);
-                return render();
-            }
-            if (s.status === "failed") {
-                $("#status").innerHTML = "";
-                $("#status").append(el("div", { className: "error" }, "Processing failed:\n" + (s.error || "unknown error")));
-                if (s.hasTranscript) {
-                    $("#status").append(el("div", { className: "sub" }, "Your transcript is saved. Click Regenerate below to write the minutes again."));
-                    $("#bar").hidden = false;
-                } else if (s.hasAudio) {
-                    $("#status").append(el("div", { className: "sub", style: "margin:8px 0" }, "Your audio is still saved safely and will be deleted as soon as the transcript is made."),
-                        el("button", { onclick: async () => { await api("/transcribe", { method: "POST" }); $("#status").textContent = "Trying again…"; setTimeout(load, 2500); } }, "Try again"));
-                } else {
-                    $("#status").append(el("div", { className: "sub" }, "The audio was already removed for privacy, so this meeting cannot be re-processed."));
-                }
-                return;
-            }
-            if (s.status === "audio_saved") { $("#status").textContent = "Audio saved, but DEEPGRAM_API_KEY is missing, so no transcript was made."; return; }
-            if (s.status === "transcribed" && s.hasTranscript && !s.hasMinutes) {
-                $("#status").textContent = "Transcript ready. Add GEMINI_API_KEY to .env and click Regenerate to write minutes.";
-                $("#bar").hidden = false; return;
-            }
-            $("#status").textContent = STEPS[s.status] || `Status: ${s.status}`;
-            setTimeout(load, 2500);
-        }
-
-        $("#incTranscript").onchange = e => M && (M.includeTranscript = e.target.checked);
-
-        $("#regen").onclick = async () => {
-            if (M && !confirm("Regenerate the minutes? Your edits will be lost.")) return;
-            $("#msg").textContent = "Regenerating…"; $("#regen").disabled = true;
-            const res = await api("/minutes", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ minutesLanguage: $("#lang").value }) });
-            $("#regen").disabled = false;
-            if (!res.ok) { $("#msg").textContent = "Failed: " + (await res.json()).detail; return; }
-            M = await res.json(); T = T || await (await api("/transcript")).json();
-            $("#msg").textContent = ""; render();
-        };
-
-        $("#approve").onclick = async () => {
-            if (!M) return;
-            $("#approve").disabled = true; $("#msg").textContent = "Saving…";
-            const put = await api("/minutes", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(M) });
-            if (!put.ok) { $("#msg").textContent = "Save failed"; $("#approve").disabled = false; return; }
-            $("#msg").textContent = "Creating PDF…";
-            const res = await api("/pdf");
-            $("#approve").disabled = false;
-            if (!res.ok) { $("#msg").textContent = "PDF failed: " + (await res.json()).detail; return; }
-            const name = (res.headers.get("content-disposition") || "").match(/filename\*?=(?:utf-8'')?"?([^";]+)"?/i)?.[1] || "Minutes.pdf";
-            const a = el("a", { href: URL.createObjectURL(await res.blob()), download: decodeURIComponent(name) });
-            document.body.append(a); a.click(); a.remove();
-            $("#msg").textContent = "PDF downloaded ✓";
-        };
-
-        load();
-    </script>
+    <dialog id="dialog" aria-labelledby="dialog-heading">
+        <button class="close" aria-label="Close dialog">×</button>
+        <h2 id="dialog-heading"></h2>
+        <div id="dialog-body"></div>
+        <p id="dialog-error" role="alert"></p>
+        <div class="buttons"><button id="cancel">Cancel</button><button id="confirm" class="btn"></button></div>
+    </dialog>
+    <div id="message" role="status" hidden></div>
 </body>
 
 </html>

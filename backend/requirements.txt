@@ -5,3 +5,4 @@ python-dotenv>=1.0
 playwright>=1.48
 google-auth
 requests
+sarvamai

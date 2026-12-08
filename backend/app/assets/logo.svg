@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="128" height="128" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+  <title id="title">Meet Minute</title>
+  <path fill="#CD4023" fill-rule="evenodd" d="M32 7H65Q69 7 72 10L108 46Q112 50 112 55V105Q112 121 96 121H32Q16 121 16 105V23Q16 7 32 7Z
+    M38 71H90A5.5 5.5 0 0 1 90 82H38A5.5 5.5 0 0 1 38 71Z
+    M38 91H90A5.5 5.5 0 0 1 90 102H38A5.5 5.5 0 0 1 38 91Z"/>
+  <path fill="#FF8622" d="M66.6 7.09Q69.4 7.4 72 10L108 46Q110.65 48.65 111.47 51H78.6Q66.6 51 66.6 39Z"/>
+</svg>

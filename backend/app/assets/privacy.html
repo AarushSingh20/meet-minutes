@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>How your data is handled • Meet Minute</title>
+    <link rel="icon" href="logo.svg" />
+    <link rel="stylesheet" href="base.css" />
+    <style>
+      main {
+        max-width: 760px;
+        padding: 38px 24px 72px;
+        margin: auto;
+      }
+      h1,
+      h2 {
+        font: 400 3.1rem/1.1 var(--serif);
+        letter-spacing: -0.03em;
+        margin: 1em 0 0.5em;
+      }
+      h2 {
+        font-size: 1.8rem;
+      }
+      p {
+        line-height: 1.7;
+        color: #503b30;
+        margin-bottom: 1rem;
+      }
+      main > a:last-of-type {
+        display: inline-flex;
+        margin-top: 2rem;
+        color: var(--red);
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <a class="brand" href="../"><img src="logo.svg" alt="" />Meet Minute</a>
+      <h1>How your data is handled</h1>
+      <p>
+        This page explains the default developer build of Meet Minute. Ask everyone for permission before you
+        record. Avoid using confidential meeting content while testing.
+      </p>
+      <h2>Sign-in and recording</h2>
+      <p>
+        Google sign-in provides your account ID, name, email address and profile photo. The extension saves a
+        sign-in token and your preferences in Chrome. The review page also keeps a session token in this
+        browser.
+      </p>
+      <p>
+        When you start a recording, the extension sends the Meet tab’s audio, the meeting URL, your agenda and
+        language preferences to the configured server. If you allow microphone access, your voice travels as a
+        separate track. Captions help the extension collect speaker names and timing.
+      </p>
+      <h2>Transcription and summaries</h2>
+      <p>
+        The server sends audio to Deepgram or Sarvam AI for transcription and the transcript and agenda to
+        Google Gemini to draft minutes. Provider data practices depend on the accounts and plans the server
+        operator uses. A locally running server still uses these cloud services.
+      </p>
+      <h2>Storage and exports</h2>
+      <p>
+        By default the server deletes audio once it has a transcript. Failed recordings can remain temporarily
+        for retry. An hourly cleanup checks for audio older than 24 hours by default. The operator can change
+        these settings.
+      </p>
+      <p>
+        Meeting metadata, transcripts, minutes and generated PDFs remain on the server. Excluding a passage
+        from a PDF does not erase it from the stored transcript. Contact the person running your server for
+        removal. Signing out ends the current session but does not delete meeting history.
+      </p>
+      <a href="../">Return to Meet Minute</a>
+    </main>
+  </body>
+</html>
