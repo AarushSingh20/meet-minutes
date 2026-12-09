@@ -1,21 +1,18 @@
-"""Google sign-in, our own login tokens, and the users / recordings tables (SQLite).
+"""Google sign-in, our own login tokens, and the users / recordings tables.
 
 Flow: the extension gets a Google ID token -> POST /auth/google -> we verify it with Google's
 public keys -> we create/update the user and hand back OUR OWN random token. The extension sends
-that token with every request. Swap SQLite for PostgreSQL later; only this file touches the DB.
+that token with every request. The database (Postgres or SQLite) is chosen in db.py.
 """
 import hashlib
 import os
 import secrets
-import sqlite3
-from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 
 from fastapi import Header, HTTPException
 
-from .storage import DATA_DIR
+from .db import BIGINT, PK, db
 
-DB_PATH = DATA_DIR / "app.db"
 TOKEN_DAYS = 30
 # Public value (not a secret). Override with GOOGLE_CLIENT_ID in .env if you ever change it.
 DEFAULT_CLIENT_ID = "194580610061-pb5gc28k2qjdqi2quv1fju0kq149d385.apps.googleusercontent.com"
@@ -29,44 +26,33 @@ def _now() -> datetime:
     return datetime.now(timezone.utc)
 
 
-@contextmanager
-def db():
-    conn = sqlite3.connect(DB_PATH, timeout=10)
-    conn.row_factory = sqlite3.Row
-    try:
-        yield conn
-        conn.commit()
-    finally:
-        conn.close()
-
-
 def init_db() -> None:
-    with db() as c:
-        c.executescript(
-            """
-            CREATE TABLE IF NOT EXISTS users (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
+    statements = [
+        f"""CREATE TABLE IF NOT EXISTS users (
+                id {PK},
                 google_sub TEXT UNIQUE NOT NULL,
                 email TEXT NOT NULL,
                 name TEXT,
                 picture TEXT,
                 created_at TEXT NOT NULL,
                 last_login TEXT NOT NULL
-            );
-            CREATE TABLE IF NOT EXISTS tokens (
+            )""",
+        f"""CREATE TABLE IF NOT EXISTS tokens (
                 token_hash TEXT PRIMARY KEY,
-                user_id INTEGER NOT NULL REFERENCES users(id),
+                user_id {BIGINT} NOT NULL REFERENCES users(id),
                 created_at TEXT NOT NULL,
                 expires_at TEXT NOT NULL
-            );
-            CREATE TABLE IF NOT EXISTS recordings (
+            )""",
+        f"""CREATE TABLE IF NOT EXISTS recordings (
                 session_id TEXT PRIMARY KEY,
-                user_id INTEGER NOT NULL REFERENCES users(id),
+                user_id {BIGINT} NOT NULL REFERENCES users(id),
                 created_at TEXT NOT NULL
-            );
-            CREATE INDEX IF NOT EXISTS recordings_user ON recordings(user_id, created_at);
-            """
-        )
+            )""",
+        "CREATE INDEX IF NOT EXISTS recordings_user ON recordings(user_id, created_at)",
+    ]
+    with db() as c:
+        for sql in statements:
+            c.execute(sql)
 
 
 init_db()
@@ -82,7 +68,7 @@ def verify_google(id_token_str: str, nonce: str | None = None) -> dict:
     info = gid.verify_oauth2_token(id_token_str, grequests.Request(), client_id(), clock_skew_in_seconds=10)
     if not info.get("email_verified"):
         raise ValueError("Google account email is not verified")
-    if nonce and info.get("nonce") != nonce:
+    if not nonce or info.get("nonce") != nonce:
         raise ValueError("sign-in nonce mismatch")
     return info
 
@@ -161,7 +147,7 @@ def current_user(authorization: str | None = Header(default=None)) -> dict:
 def add_recording(user_id: int, session_id: str) -> None:
     with db() as c:
         c.execute(
-            "INSERT OR IGNORE INTO recordings (session_id, user_id, created_at) VALUES (?, ?, ?)",
+            "INSERT INTO recordings (session_id, user_id, created_at) VALUES (?, ?, ?) ON CONFLICT (session_id) DO NOTHING",
             (session_id, user_id, _now().isoformat()),
         )
 
@@ -185,6 +171,29 @@ def user_recording_ids(user_id: int, limit: int = 20) -> list[str]:
 
 def count_since(user_id: int, iso_from: str) -> int:
     with db() as c:
-        return c.execute(
-            "SELECT COUNT(*) FROM recordings WHERE user_id = ? AND created_at >= ?", (user_id, iso_from)
-        ).fetchone()[0]
+        row = c.execute(
+            "SELECT COUNT(*) AS n FROM recordings WHERE user_id = ? AND created_at >= ?", (user_id, iso_from)
+        ).fetchone()
+    return int(row["n"])
+
+
+
+# ---------- deleting ----------
+
+def remove_recording(session_id: str) -> None:
+    with db() as c:
+        c.execute("DELETE FROM recordings WHERE session_id = ?", (session_id,))
+
+
+def all_recording_ids(user_id: int) -> list[str]:
+    with db() as c:
+        rows = c.execute("SELECT session_id FROM recordings WHERE user_id = ?", (user_id,)).fetchall()
+    return [r["session_id"] for r in rows]
+
+
+def delete_user(user_id: int) -> None:
+    """Deletes the account row, its login tokens and its recording list."""
+    with db() as c:
+        c.execute("DELETE FROM tokens WHERE user_id = ?", (user_id,))
+        c.execute("DELETE FROM recordings WHERE user_id = ?", (user_id,))
+        c.execute("DELETE FROM users WHERE id = ?", (user_id,))

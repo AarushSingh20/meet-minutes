@@ -590,6 +590,19 @@ $("approve").onclick = () =>
     notify("Your PDF is ready.");
   }, "Saving edits and creating your PDF…");
 
+$("delete-meeting").onclick = () =>
+  dialog(
+    "Delete this meeting?",
+    [el("p", "", "The transcript and minutes are permanently deleted. This cannot be undone.")],
+    "Delete permanently",
+    async () => {
+      await request("", "DELETE");
+      changed(false);
+      $("workspace").hidden = true;
+      $("actions").hidden = true;
+      waitView("Meeting deleted", "Its transcript and minutes were removed from our servers.");
+    },
+  );
 function waitView(title, text, ...controls) {
   $("waiting").hidden = false;
   $("waiting").replaceChildren(el("h1", "", title), el("p", "", text), ...controls);

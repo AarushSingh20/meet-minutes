@@ -1,8 +1,9 @@
-fastapi>=0.115
-uvicorn[standard]>=0.32
-httpx>=0.27
-python-dotenv>=1.0
-playwright>=1.48
-google-auth
-requests
-sarvamai
+fastapi==0.165.1
+uvicorn[standard]==0.55.0
+httpx==0.29.0
+python-dotenv==1.2.4
+playwright==1.65.3
+google-auth==2.63.3
+requests==2.34.2
+sarvamai==0.1.50
+psycopg[binary,pool]==3.3.10

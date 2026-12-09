@@ -1,75 +1,247 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>How your data is handled • Meet Minute</title>
-    <link rel="icon" href="logo.svg" />
-    <link rel="stylesheet" href="base.css" />
-    <style>
-      main {
-        max-width: 760px;
-        padding: 38px 24px 72px;
-        margin: auto;
-      }
-      h1,
-      h2 {
-        font: 400 3.1rem/1.1 var(--serif);
-        letter-spacing: -0.03em;
-        margin: 1em 0 0.5em;
-      }
-      h2 {
-        font-size: 1.8rem;
-      }
-      p {
-        line-height: 1.7;
-        color: #503b30;
-        margin-bottom: 1rem;
-      }
-      main > a:last-of-type {
-        display: inline-flex;
-        margin-top: 2rem;
-        color: var(--red);
-      }
-    </style>
-  </head>
-  <body>
-    <main>
-      <a class="brand" href="../"><img src="logo.svg" alt="" />Meet Minute</a>
-      <h1>How your data is handled</h1>
-      <p>
-        This page explains the default developer build of Meet Minute. Ask everyone for permission before you
-        record. Avoid using confidential meeting content while testing.
-      </p>
-      <h2>Sign-in and recording</h2>
-      <p>
-        Google sign-in provides your account ID, name, email address and profile photo. The extension saves a
-        sign-in token and your preferences in Chrome. The review page also keeps a session token in this
-        browser.
-      </p>
-      <p>
-        When you start a recording, the extension sends the Meet tab’s audio, the meeting URL, your agenda and
-        language preferences to the configured server. If you allow microphone access, your voice travels as a
-        separate track. Captions help the extension collect speaker names and timing.
-      </p>
-      <h2>Transcription and summaries</h2>
-      <p>
-        The server sends audio to Deepgram or Sarvam AI for transcription and the transcript and agenda to
-        Google Gemini to draft minutes. Provider data practices depend on the accounts and plans the server
-        operator uses. A locally running server still uses these cloud services.
-      </p>
-      <h2>Storage and exports</h2>
-      <p>
-        By default the server deletes audio once it has a transcript. Failed recordings can remain temporarily
-        for retry. An hourly cleanup checks for audio older than 24 hours by default. The operator can change
-        these settings.
-      </p>
-      <p>
-        Meeting metadata, transcripts, minutes and generated PDFs remain on the server. Excluding a passage
-        from a PDF does not erase it from the stored transcript. Contact the person running your server for
-        removal. Signing out ends the current session but does not delete meeting history.
-      </p>
-      <a href="../">Return to Meet Minute</a>
-    </main>
-  </body>
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Privacy Policy • Meet Minute</title>
+  <meta name="description"
+    content="How Meet Minute handles your Google account details, meeting audio, transcripts and minutes." />
+  <link rel="icon" href="logo.svg" />
+  <link rel="stylesheet" href="base.css" />
+  <style>
+    main {
+      max-width: 760px;
+      padding: 38px 24px 72px;
+      margin: auto;
+    }
+
+    h1,
+    h2 {
+      font: 400 3.1rem/1.1 var(--serif);
+      letter-spacing: -0.03em;
+      margin: 1em 0 0.5em;
+    }
+
+    h2 {
+      font-size: 1.8rem;
+      margin-top: 1.6em;
+    }
+
+    p,
+    li {
+      line-height: 1.7;
+      color: #503b30;
+    }
+
+    p {
+      margin-bottom: 1rem;
+    }
+
+    ul {
+      margin: 0 0 1rem;
+      padding-left: 1.3rem;
+    }
+
+    li {
+      margin-bottom: 0.45rem;
+    }
+
+    .meta {
+      font-size: 0.95rem;
+      color: #7a6656;
+    }
+
+    .summary {
+      background: #f9eee1;
+      border-radius: 14px;
+      padding: 18px 22px;
+      margin: 1.4rem 0 0.4rem;
+    }
+
+    .summary p {
+      margin: 0 0 0.6rem;
+      font-weight: 600;
+      color: #3a2a20;
+    }
+
+    .summary ul {
+      margin: 0;
+    }
+
+    main>a:last-of-type {
+      display: inline-flex;
+      margin-top: 2rem;
+      color: var(--red);
+    }
+  </style>
+</head>
+
+<body>
+  <main>
+    <a class="brand" href="../"><img src="logo.svg" alt="" />Meet Minute</a>
+    <h1>Privacy Policy</h1>
+    <p class="meta">Last updated: 8 December 2026</p>
+    <p>
+      Meet Minute is a Chrome extension and website that records a Google Meet call, turns it into a
+      transcript and writes formal meeting minutes you can review and download as a PDF. This page explains
+      what we collect, why, who helps us process it, how long we keep it, and how you can delete it.
+    </p>
+
+    <div class="summary">
+      <p>In short</p>
+      <ul>
+        <li>Your meeting audio is deleted as soon as the transcript is ready.</li>
+        <li>Your transcripts and minutes are visible only to you, and you can delete them at any time.</li>
+        <li>We do not sell your data, show ads, or use trackers.</li>
+        <li>Audio and text are processed by AI service providers listed below, only to provide the service.</li>
+      </ul>
+    </div>
+
+    <h2>Who we are</h2>
+    <p>
+      Meet Minute is run by Aarush Singh, an individual based in India (“we”, “us”). You can reach us at
+      <a href="mailto:aarush4520@gmail.com">aarush4520@gmail.com</a> for any privacy question or request.
+    </p>
+
+    <h2>What we collect</h2>
+    <ul>
+      <li>
+        <strong>Google account details.</strong> When you sign in with Google we receive your account ID,
+        name, email address and profile photo. We do not receive your password or access your Gmail, Drive,
+        Calendar or Meet account data.
+      </li>
+      <li>
+        <strong>Meeting audio.</strong> When you press Start, the extension records the audio of the Meet tab
+        and, if you allow microphone access, your voice as a separate track.
+      </li>
+      <li>
+        <strong>Meeting details you provide or that Meet shows.</strong> The Meet link, the start time, your
+        agenda, the language settings you choose, the name you enter for yourself, and speaker names and
+        timing read from Meet’s captions (if captions are on).
+      </li>
+      <li>
+        <strong>What we create.</strong> The transcript, the draft minutes and your edits to them. PDFs are
+        generated when you download them and are not kept.
+      </li>
+      <li>
+        <strong>Technical data.</strong> Our servers keep short-lived logs (for example, errors and sign-in
+        events) to keep the service running and secure.
+      </li>
+    </ul>
+    <p>
+      On your device, the extension keeps a sign-in token and your preferences (name, agenda draft, language)
+      in Chrome’s extension storage. The review page keeps a sign-in token in your browser’s local storage. We
+      do not use advertising or analytics cookies or trackers.
+    </p>
+
+    <h2>How we use it</h2>
+    <ul>
+      <li>To sign you in and keep your recordings private to your account.</li>
+      <li>To turn your audio into a transcript and your transcript into meeting minutes.</li>
+      <li>To show you the review page and produce your PDF.</li>
+      <li>To prevent abuse, fix problems and apply usage limits.</li>
+    </ul>
+    <p>
+      We do not sell your personal data, do not use it for advertising, and do not use your meeting content for
+      any purpose other than providing the service to you.
+    </p>
+
+    <h2>Who processes your data</h2>
+    <p>We use these providers, each only to provide the service:</p>
+    <ul>
+      <li><strong>Google</strong> for sign-in, and for the Gemini service that drafts the minutes from your transcript
+        and agenda.</li>
+      <li><strong>Deepgram</strong> and <strong>Sarvam AI</strong> to convert audio to text. Sarvam is used for some
+        Indian languages.</li>
+      <li><strong>Supabase</strong> to store accounts, transcripts and minutes in a database hosted in India (Mumbai).
+      </li>
+      <li>Our <strong>hosting provider</strong>, which runs the server that receives your audio and generates PDFs.</li>
+    </ul>
+    <p>
+      These providers have their own privacy terms. Some of them process data outside India, for example in the
+      United States. By using Meet Minute you agree to your data being processed this way.
+    </p>
+
+    <h2>How long we keep it</h2>
+    <ul>
+      <li><strong>Audio:</strong> deleted right after the transcript is created. If transcription fails, the audio is
+        kept briefly so you can retry, and is removed automatically after 24 hours.</li>
+      <li><strong>Transcripts and minutes:</strong> kept until you delete the meeting or your account.</li>
+      <li><strong>Account details:</strong> kept until you delete your account.</li>
+      <li><strong>Server logs:</strong> kept for a short period set by our hosting provider.</li>
+    </ul>
+    <p>
+      Excluding a passage from a PDF does not remove it from the stored transcript. To remove it, delete the
+      meeting.
+    </p>
+
+    <h2>Your choices and deleting your data</h2>
+    <ul>
+      <li><strong>Delete one meeting:</strong> open it in the review page and choose “Delete this meeting”. Its
+        transcript and minutes are permanently removed.</li>
+      <li><strong>Delete your account:</strong> in the extension, open your profile menu and choose “Delete my account
+        and data”. This removes your account and all your meetings.</li>
+      <li><strong>Sign out:</strong> ends your session on that device but does not delete your meetings.</li>
+      <li><strong>Google access:</strong> you can remove Meet Minute’s access to your Google account at any time from
+        your Google Account settings.</li>
+      <li><strong>Other requests:</strong> to see, correct or delete data in any other way, email us at the address
+        above. We will reply within 30 days.</li>
+    </ul>
+
+    <h2>Recording other people</h2>
+    <p>
+      You are responsible for telling everyone in your meeting that it is being recorded and for following the
+      laws and workplace rules that apply to you. Meet Minute does not notify other participants. Avoid
+      recording meetings that contain information you are not allowed to share with a third-party service.
+    </p>
+
+    <h2>Chrome extension permissions</h2>
+    <ul>
+      <li><strong>Tab capture and offscreen:</strong> to record the audio of the Meet tab and your microphone while you
+        record.</li>
+      <li><strong>Access to meet.google.com:</strong> to read Meet’s captions for speaker names and to detect when a
+        meeting ends. It only runs on Meet pages.</li>
+      <li><strong>Identity:</strong> to sign in with your Google account.</li>
+      <li><strong>Storage:</strong> to remember your sign-in and preferences on your device.</li>
+    </ul>
+    <p>
+      The use of information received from Google accounts is limited to providing and improving the features
+      described on this page. Meet Minute’s use of this information adheres to the Chrome Web Store User Data
+      Policy, including its Limited Use requirements.
+    </p>
+
+    <h2>Security</h2>
+    <p>
+      Data is sent over encrypted connections. Each recording can be opened only by the account that made it,
+      and sign-in tokens are stored in hashed form on our server. No online service is perfectly secure, so keep
+      highly confidential meetings out of any recording tool.
+    </p>
+
+    <h2>Children</h2>
+    <p>Meet Minute is not meant for anyone under 18, and we do not knowingly collect data from children.</p>
+
+    <h2>Users outside India</h2>
+    <p>
+      Meet Minute is available worldwide. Your data is processed in India and by the providers above. If you
+      live in the European Economic Area, the United Kingdom or another region with data protection rights, you
+      can ask us to access, correct, delete or export your data, or to stop processing it, by emailing us. You
+      may also complain to your local data protection authority.
+    </p>
+
+    <h2>Changes to this policy</h2>
+    <p>
+      If we make an important change, we will update the date at the top of this page and, where we can, tell
+      you inside the extension.
+    </p>
+
+    <h2>Contact</h2>
+    <p>
+      Aarush Singh ·
+      <a href="mailto:aarush4520@gmail.com">aarush4520@gmail.com</a>
+    </p>
+    <a href="../">Return to Meet Minute</a>
+  </main>
+</body>
+
 </html>

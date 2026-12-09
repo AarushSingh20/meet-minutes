@@ -1,7 +1,7 @@
 """Real speaker names.
 
 1. apply_names: gives Deepgram's "Speaker 1/2/..." the real names read from
-   Meet's captions (speakers.json, sent by the extension).
+   Meet's captions (the "speakers" document, sent by the extension).
 2. apply_user_name: replaces "You" (the mic track) with the user's own name.
 
 Matching rules:
@@ -12,9 +12,7 @@ Matching rules:
   of its speaking time overlaps that name. Weak matches stay "Speaker N", so a
   wrong name is never forced.
 """
-import json
 import re
-from pathlib import Path
 
 CAP = 3.0  # a caption name counts for at most 3 s after it was last seen
 SELF_NAMES = {"you", "आप"}  # your own lines come from the mic track
@@ -73,13 +71,8 @@ def match_names(lines: list[dict], events: list[dict], min_overlap: float = 2.0)
     return mapping
 
 
-def apply_names(directory: Path) -> dict[str, str]:
-    spk = directory / "speakers.json"
-    tpath = directory / "transcript.json"
-    if not spk.exists() or not tpath.exists():
-        return {}
-    events = json.loads(spk.read_text(encoding="utf-8")).get("events", [])
-    transcript = json.loads(tpath.read_text(encoding="utf-8"))
+def apply_names(transcript: dict, events: list) -> dict[str, str]:
+    """Real names from Meet's captions. Changes `transcript` in place and returns the mapping."""
     mapping = match_names(transcript["lines"], events)
     if mapping:
         for line in transcript["lines"]:
@@ -87,23 +80,18 @@ def apply_names(directory: Path) -> dict[str, str]:
                 line.setdefault("speakerOriginal", line["speaker"])
                 line["speaker"] = mapping[line["speaker"]]
         transcript["speakerNames"] = mapping
-        tpath.write_text(json.dumps(transcript, indent=2, ensure_ascii=False), encoding="utf-8")
     return mapping
 
 
-def apply_user_name(directory: Path, name: str | None) -> None:
-    """Replace "You" (mic track) with the user's own name."""
+def apply_user_name(transcript: dict, name: str | None) -> None:
+    """Replace "You" (mic track) with the user's own name. Changes `transcript` in place."""
     name = (name or "").strip()[:80]
-    tpath = directory / "transcript.json"
-    if not name or not tpath.exists():
+    if not name:
         return
-    transcript = json.loads(tpath.read_text(encoding="utf-8"))
     for line in transcript["lines"]:
         if line.get("source") == "mic":
             line["speaker"] = name
     transcript["userName"] = name
-    tpath.write_text(json.dumps(transcript, indent=2, ensure_ascii=False), encoding="utf-8")
-
 
 
 # ---------- manual rename from the review page ----------
@@ -142,7 +130,7 @@ def rename_in_text(obj, renames: dict[str, str]):
 
 
 def rename_speakers(transcript: dict, minutes: dict | None, renames: dict[str, str]):
-    """Returns (transcript, minutes) with the speakers renamed. Does not touch the disk."""
+    """Returns (transcript, minutes) with the speakers renamed. Does not touch the database."""
     for line in transcript.get("lines", []):
         if line.get("speaker") in renames:
             line["speaker"] = renames[line["speaker"]]

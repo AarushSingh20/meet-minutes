@@ -6,6 +6,9 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
+# --no-sandbox is only needed inside containers; set CHROMIUM_NO_SANDBOX=1 there.
+ARGS = ["--no-sandbox"] if os.getenv("CHROMIUM_NO_SANDBOX") == "1" else []
+
 
 def main(html_path: str, pdf_path: str, footer: str, header: str = "") -> None:
     html = Path(html_path).read_text(encoding="utf-8")
@@ -22,18 +25,19 @@ def main(html_path: str, pdf_path: str, footer: str, header: str = "") -> None:
     with sync_playwright() as p:
         exe = os.getenv("PDF_BROWSER_PATH")
         if exe:
-            browser = p.chromium.launch(executable_path=exe)
+            browser = p.chromium.launch(executable_path=exe, args=ARGS)
         else:
             try:
-                browser = p.chromium.launch()  # after: python -m playwright install chromium
+                browser = p.chromium.launch(args=ARGS)  # after: python -m playwright install chromium
             except Exception:
                 browser = p.chromium.launch(channel="chrome")  # the user's installed Google Chrome
-        page = browser.new_page()
-        try:
-            page.set_content(html, wait_until="networkidle", timeout=20000)
-        except Exception:
-            # No internet for web fonts: fall back to system fonts.
-            page.set_content(html, wait_until="load")
+        # The HTML is fully self-contained (fonts are embedded), so lock the browser down:
+        # no JavaScript, and every network request is refused.
+        context = browser.new_context(java_script_enabled=False, accept_downloads=False)
+        context.route("**/*", lambda route: route.abort()
+                      if not route.request.url.startswith(("data:", "about:")) else route.continue_())
+        page = context.new_page()
+        page.set_content(html, wait_until="load", timeout=30000)
         page.pdf(
             path=pdf_path,
             format="A4",

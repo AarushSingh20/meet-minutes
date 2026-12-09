@@ -4,7 +4,9 @@ Rendering runs in a separate Python process (render_pdf.py) so Playwright
 works on Windows regardless of the server's event loop.
 """
 import base64
+import os
 import subprocess
+import threading
 import sys
 import tempfile
 from datetime import datetime
@@ -183,15 +185,20 @@ def build_html(meta: dict, minutes: dict, transcript: dict) -> str:
             f"<style>{CSS}</style></head><body>{''.join(parts)}</body></html>")
 
 
+_RENDER_SLOTS = threading.BoundedSemaphore(int(os.getenv("PDF_CONCURRENCY", "2")))
+
+
 def render_pdf(html: str, out_path: Path, footer: str, header: str = "") -> None:
     with tempfile.TemporaryDirectory() as tmp:
         html_file = Path(tmp) / "minutes.html"
         html_file.write_text(html, encoding="utf-8")
         script = Path(__file__).with_name("render_pdf.py")
-        proc = subprocess.run(
+        with _RENDER_SLOTS:  # at most N browsers at once, so a burst cannot exhaust memory
+          proc = subprocess.run(
             [sys.executable, str(script), str(html_file), str(out_path), footer, header],
             capture_output=True, text=True, encoding="utf-8", timeout=120,
-        )
+            env={k: v for k, v in os.environ.items() if not any(w in k.upper() for w in ("KEY", "SECRET", "TOKEN", "PASSWORD", "DATABASE"))},  # browser gets no secrets
+          )
         if proc.returncode != 0:
             raise RuntimeError(f"PDF rendering failed: {proc.stderr.strip()[-800:]}")
 

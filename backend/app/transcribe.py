@@ -122,7 +122,4 @@ async def transcribe_session(directory: Path, spoken_language: str = "auto") -> 
         "echoLinesRemoved": before - len(lines),
         "lines": lines,
     }
-    (directory / "transcript.json").write_text(
-        json.dumps(result, indent=2, ensure_ascii=False), encoding="utf-8"
-    )
     return result

@@ -3,17 +3,25 @@ FROM python:3.12-slim
 ENV PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
     PLAYWRIGHT_BROWSERS_PATH=/ms-playwright \
-    DATA_DIR=/data
+    DATA_DIR=/data \
+    CHROMIUM_NO_SANDBOX=1
 
-WORKDIR /app
-
+WORKDIR /srv
 COPY requirements.txt .
 RUN pip install -r requirements.txt \
     && playwright install --with-deps chromium \
     && apt-get update && apt-get install -y --no-install-recommends fonts-noto-core \
     && rm -rf /var/lib/apt/lists/*
 
-COPY . .
+COPY app ./app
+
+# Run as a normal user, never root (the PDF browser runs inside this account)
+RUN useradd --create-home --uid 10001 appuser \
+    && mkdir -p /data && chown -R appuser /data /srv \
+    && chmod -R a+rX /ms-playwright
+USER appuser
 
 EXPOSE 8787
-CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8787}"]
+# --proxy-headers: behind the host's HTTPS proxy, use the real client IP (needed for rate limits)
+# --ws-max-size: a single audio message can never be bigger than 2 MB
+CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8787} --proxy-headers --forwarded-allow-ips='*' --ws-max-size 2097152"]
