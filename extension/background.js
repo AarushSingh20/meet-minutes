@@ -83,6 +83,12 @@ async function signOut() {
   await chrome.storage.local.remove("auth");
 }
 
+async function deleteAccount() {
+  const res = await authFetch("/me", { method: "DELETE" });
+  if (!res.ok) throw new Error(`Could not delete your account (${res.status})`);
+  await chrome.storage.local.remove("auth");
+}
+
 async function history() {
   const res = await authFetch("/sessions?limit=5");
   if (!res.ok) throw new Error(`Could not load recordings (${res.status})`);
@@ -196,6 +202,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       else if (msg.type === "auth") sendResponse({ ok: true, auth: await getAuth() });
       else if (msg.type === "signIn") sendResponse({ ok: true, user: await signIn() });
       else if (msg.type === "signOut") { await signOut(); sendResponse({ ok: true }); }
+      else if (msg.type === "deleteAccount") { await deleteAccount(); sendResponse({ ok: true }); }
       else if (msg.type === "history") sendResponse({ ok: true, sessions: await history() });
       else if (msg.type === "openReview") { await openReview(msg.sessionId); sendResponse({ ok: true }); }
     } catch (e) {

@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: meet-minute-api
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    region: singapore
+    plan: standard
+    healthCheckPath: /health
+    disk:
+      name: audio
+      mountPath: /data
+      sizeGB: 5
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: DEEPGRAM_API_KEY
+        sync: false
+      - key: SARVAM_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        value: 194580610061-pb5gc28k2qjdqi2quv1fju0kq149d385.apps.googleusercontent.com
+      - key: DATA_DIR
+        value: /data

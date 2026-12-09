@@ -161,7 +161,7 @@ function render() {
   $("loggedout").hidden = Boolean(user || recording);
   $("setup").hidden = !user || Boolean(recording);
   $("active").hidden = !recording;
-  $("signout").hidden = Boolean(recording);
+  $("signout").hidden = $("delete-account").hidden = Boolean(recording);
   if (!recording) {
     syncName();
     return;
@@ -205,6 +205,35 @@ $("signout").onclick = () =>
     $("myname").value = $("agenda").value = "";
     showAuth(null);
   });
+
+// Two clicks: the first one asks, the second one deletes (no pop-up dialog needed).
+let deleteArmed;
+const deleteLabel = "Delete my account and data";
+$("delete-account").onclick = () => {
+  const button = $("delete-account"),
+    text = button.querySelector("span");
+  if (!button.dataset.armed) {
+    button.dataset.armed = "1";
+    text.textContent = "Click again to delete everything";
+    deleteArmed = setTimeout(() => {
+      delete button.dataset.armed;
+      text.textContent = deleteLabel;
+    }, 5000);
+    return;
+  }
+  clearTimeout(deleteArmed);
+  delete button.dataset.armed;
+  text.textContent = deleteLabel;
+  run(async () => {
+    menu(false);
+    await request({ type: "deleteAccount" });
+    await local.remove(["userName", "agendaDraft"]);
+    $("myname").value = $("agenda").value = "";
+    showAuth(null);
+    status("Your account and all your recordings were deleted.");
+  });
+};
+
 $("mic").onclick = () => run(() => chrome.tabs.create({ url: chrome.runtime.getURL("permission.html") }));
 const nameInput = $("myname");
 let previousName = "";

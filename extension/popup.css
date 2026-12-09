@@ -168,6 +168,7 @@ header .brand img {
 }
 
 #account-menu a,
+#delete-account,
 #signout {
   display: flex;
   justify-content: space-between;
@@ -181,7 +182,8 @@ header .brand img {
   text-decoration: none;
 }
 
-#signout {
+#signout,
+#delete-account {
   color: var(--dark-red);
 }
 
