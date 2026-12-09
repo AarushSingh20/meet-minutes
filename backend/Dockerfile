@@ -15,13 +15,15 @@ RUN pip install -r requirements.txt \
 
 COPY app ./app
 
-# Run as a normal user, never root (the PDF browser runs inside this account)
+# The app runs as a normal user, never root (the PDF browser runs inside this account).
+# Render mounts the persistent disk at /data owned by root, so the container starts as root only to
+# fix that folder's owner, then drops to "appuser" before the server starts.
 RUN useradd --create-home --uid 10001 appuser \
     && mkdir -p /data && chown -R appuser /data /srv \
     && chmod -R a+rX /ms-playwright
-USER appuser
+ENV HOME=/home/appuser
 
 EXPOSE 8787
 # --proxy-headers: behind the host's HTTPS proxy, use the real client IP (needed for rate limits)
 # --ws-max-size: a single audio message can never be bigger than 2 MB
-CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8787} --proxy-headers --forwarded-allow-ips='*' --ws-max-size 2097152"]
+CMD ["sh", "-c", "chown -R appuser /data; exec setpriv --reuid=10001 --regid=10001 --init-groups uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8787} --proxy-headers --forwarded-allow-ips='*' --ws-max-size 2097152"]
