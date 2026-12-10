@@ -8,9 +8,9 @@ ENV PYTHONUNBUFFERED=1 \
 
 WORKDIR /srv
 COPY requirements.txt .
-RUN pip install -r requirements.txt \
-    && playwright install --with-deps chromium \
-    && apt-get update && apt-get install -y --no-install-recommends fonts-noto-core \
+RUN pip install -r requirements.txt
+RUN python -m playwright install --with-deps chromium
+RUN apt-get update && apt-get install -y --no-install-recommends fonts-noto-core \
     && rm -rf /var/lib/apt/lists/*
 
 COPY app ./app
