@@ -12,6 +12,7 @@
   ],
   "host_permissions": [
     "https://meet.google.com/*",
+    "https://meet-minutes-m0yz.onrender.com/*",
     "http://localhost:8787/*"
   ],
   "background": {
