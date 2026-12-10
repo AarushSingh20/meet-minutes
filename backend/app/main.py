@@ -477,6 +477,11 @@ async def audio(ws: WebSocket, session: str | None = None, source: str | None = 
     _open_sockets[uid] = _open_sockets.get(uid, 0) + 1
     path = storage.session_dir(session, create=True) / f"{source}.webm"
     total = path.stat().st_size if path.exists() else 0  # a reconnect continues the same file, so count what is there
+    try:
+        await ws.send_json({"stored": total})  # how much we already have
+    except Exception:  # noqa: BLE001
+        _open_sockets[uid] = max(0, _open_sockets.get(uid, 1) - 1)
+        return
     started = time.monotonic()
     chunks = 0
     reason = ""
